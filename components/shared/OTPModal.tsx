@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/auth/useAuth";
 import toast from "react-hot-toast";
+import { USER_ROLE } from "@/constants";
 
 const OtpModal = ({
   email,
@@ -39,31 +40,29 @@ const OtpModal = ({
     setIsLoading(true);
 
     try {
-      const account = await verifyOTP({ email: email, otp: password });
+      const response = await verifyOTP({ email: email, otp: password });
 
-      if (account) {
-        console.log(account.role);
-
-        if (account.role === "user") {
-          console.log("I am user");
-
-          router.push("/");
-        } else {
-          console.log("I am admin");
-          router.push("/admin");
-        }
+      if (response.data.account.role === USER_ROLE.USER) {
+        router.push("/");
       } else {
-        toast.error("Verification failed. Please try again.");
+        router.push("/admin");
       }
-    } catch (error) {
-      toast.error("Invalid OTP, please try again.");
+
+      toast.success(response.message);
+    } catch (error: any) {
+      toast.error(error?.message || "Invalid OTP, please try again.");
     }
 
     setIsLoading(false);
   };
 
   const handleResendOtp = async () => {
-    await resendOTP({ email });
+    try {
+      const response = await resendOTP({ email });
+      toast.success(response.data.message);
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to resend OTP.");
+    }
   };
 
   return (
@@ -104,6 +103,7 @@ const OtpModal = ({
               onClick={handleSubmit}
               className="shad-submit-btn h-12"
               type="button"
+              disabled={isLoading || password.length < 6}
             >
               Submit
               {isLoading && (

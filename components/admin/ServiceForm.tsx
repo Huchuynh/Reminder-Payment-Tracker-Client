@@ -69,18 +69,12 @@ const ServiceForm = ({ initialData }: ServiceFormProps) => {
           icon: values.icon || "",
         });
 
-      if (response.success) {
-        toast.success(response.message || `Service ${initialData ? "updated" : "created"} successfully.`);
-        router.refresh();
-        router.push("/admin/services");
-      } else {
-        toast.error(response.message || "An error occurred. Please try again.");
-        console.error(response.errors);
-      }
-
-    } catch {
-      toast.error("Failed to submit service. Please try again.");
-      console.log("Failed to submit service.");
+      toast.success(response.message || `Service ${initialData ? "updated" : "created"} successfully.`);
+      router.refresh();
+      router.push("/admin/services");
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to submit service. Please try again.");
+      console.log("Failed to submit service:", error);
     } finally {
       setIsLoading(false);
     }

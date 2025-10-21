@@ -66,16 +66,11 @@ const Services = () => {
         try {
             const response = await deleteService(selectedService.id);
 
-            if (response.success) {
-                mutate();
-                toast.success(response.message || 'Service deleted successfully.');
-            } else {
-                toast.error(response.message || 'Failed to delete service. Please try again.');
-                return;
-            }
-        } catch (error) {
+            mutate();
+            toast.success(response.message || 'Service deleted successfully.');
+        } catch (error: any) {
             console.error('Failed to delete service:', error);
-            toast.error('Failed to delete service. Please try again.');
+            toast.error(error?.message || 'Failed to delete service. Please try again.');
         } finally {
             setSelectedService(null);
         }

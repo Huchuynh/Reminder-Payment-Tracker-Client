@@ -6,52 +6,48 @@ const prefix = "/services";
 
 export const serviceApi = {
     async createService(request: ServiceRequest) {
-        const response = await axiosInstance.post(`${prefix}`, request);
-        if (response.status === 201) {
+        try {
+            const response = await axiosInstance.post(`${prefix}`, request);
             return response.data;
-        } else {
-            toast.error(response.data.error);
-            throw new Error(response.data.error);
+        } catch (error) {
+            throw error;
         }
     },
 
     async updateService(id: number, request: ServiceRequest) {
-        const response = await axiosInstance.put(`${prefix}/${id}`, request);
-        if (response.status === 200) {
+        try {
+            const response = await axiosInstance.put(`${prefix}/${id}`, request);
             return response.data;
-        } else {
-            toast.error(response.data.error);
-            throw new Error(response.data.error);
+        } catch (error) {
+            throw error;
         }
     },
 
     async getService(id: number) {
-        const response = await axiosInstance.get(`${prefix}/${id}`);
-        if (response.status === 200) {
+        try {
+            const response = await axiosInstance.get(`${prefix}/${id}`);
             return response.data;
-        } else {
-            toast.error(response.data.error);
-            throw new Error(response.data.error);
+        } catch (error) {
+            throw error;
         }
     },
 
     async getAllServices(queryParams?: string) {
-        const response = await axiosInstance.get(`${prefix}?${queryParams}`);
-        if (response.status === 200) {
+        try {
+            const response = await axiosInstance.get(`${prefix}?${queryParams}`);
+
             return response.data;
-        } else {
-            toast.error(response.data.error);
-            throw new Error(response.data.error);
+        } catch (error) {
+            throw error;
         }
     },
 
     async deleteService(id: number) {
-        const response = await axiosInstance.delete(`${prefix}/${id}`);
-        if (response.status === 200) {
+        try {
+            const response = await axiosInstance.delete(`${prefix}/${id}`);
             return response.data;
-        } else {
-            toast.error(response.data.error);
-            throw new Error(response.data.error);
+        } catch (error) {
+            throw error;
         }
     }
 };

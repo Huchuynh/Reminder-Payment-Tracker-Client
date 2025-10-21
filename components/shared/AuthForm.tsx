@@ -23,6 +23,7 @@ import { Account } from "@/models/account";
 import { CredentialResponse, GoogleLogin } from '@react-oauth/google';
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
+import { USER_ROLE } from "@/constants";
 
 type FormType = "sign-up" | "sign-in";
 
@@ -56,7 +57,7 @@ const AuthForm = ({ type }: { type: FormType }) => {
     setErrorMessage("");
 
     try {
-      const user: Account =
+      const response =
         type === "sign-up"
           ? await register({
             full_name: values.fullName || "",
@@ -64,9 +65,10 @@ const AuthForm = ({ type }: { type: FormType }) => {
           })
           : await login({ email: values.email });
 
-      setAccountId(user.id);
-    } catch {
-      setErrorMessage("Failed to create account. Please try again.");
+      setAccountId(response.data.id);
+      toast.success(response.message);
+    } catch (error: any) {
+      setErrorMessage(error?.message || "Failed to create account. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -78,23 +80,21 @@ const AuthForm = ({ type }: { type: FormType }) => {
 
     try {
       if (credentialResponse.credential) {
-        const account = await loginGoogle({ credentials: credentialResponse.credential });
+        const response = await loginGoogle({ credentials: credentialResponse.credential });
 
-        if (account) {
-          console.log(account.role);
-
-          if (account.role === "user") {
-            router.push("/");
-          } else {
-            router.push("/admin");
-          }
+        if (response.data.account.role === USER_ROLE.USER) {
+          router.push("/");
         } else {
-          setErrorMessage("Failed to login with Google. Please try again.");
+          router.push("/admin");
         }
+
+        toast.success(response.message);
+      } else {
+        setErrorMessage("No credentials returned from Google. Please try again.");
       }
-    } catch (error) {
-      console.error("Google login error:", error);
-      setErrorMessage("Failed to login with Google. Please try again.");
+    } catch (error: any) {
+      console.error("Google login error:", error?.message || error);
+      setErrorMessage(error?.message || "Failed to login with Google. Please try again.");
     } finally {
       setIsLoading(false);
     }
