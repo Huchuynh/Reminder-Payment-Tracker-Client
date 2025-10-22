@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/auth/useAuth";
 import toast from "react-hot-toast";
 import { Button } from "../ui/button";
+import { Account } from "@/models/account";
 
 interface Props {
   full_name: string;
@@ -16,7 +17,7 @@ interface Props {
   avatar: string;
 }
 
-const Sidebar = ({ full_name, email, avatar }: Props) => {
+const Sidebar = ({ full_name, email, avatar }: Partial<Account>) => {
   const pathname = usePathname();
   const { logout } = useAuth();
   const router = useRouter();

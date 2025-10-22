@@ -10,21 +10,10 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import Loading from "@/components/shared/Loading";
 
 const Layout = ({ children }: { children: ReactNode }) => {
-    const router = useRouter();
     const { currentUser, isLoading } = useAuth();
-
-    useEffect(() => {
-        if (!isLoading && !currentUser) {
-            router.push("/sign-in");
-        }
-    }, [isLoading, currentUser, router]);
 
     if (isLoading) {
         return <Loading message="Loading" size="lg" />;
-    }
-
-    if (!currentUser) {
-        return <Loading message="Redirecting..." size="lg" />;
     }
 
     return (

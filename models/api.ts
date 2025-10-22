@@ -1,3 +1,5 @@
+import { SubscriptionStatus } from "./subscription";
+
 export interface ApiResponse<T = any> {
     success: boolean;
     message: string;
@@ -11,4 +13,11 @@ export interface ApiPagination {
     limit: number;
     sort_by?: string;
     sort_order?: 'asc' | 'desc';
+}
+
+export interface SubscriptionsApiPagination extends ApiPagination {
+    account_id?: number;
+    start_date?: string;
+    end_date?: string;
+    status: SubscriptionStatus;
 }
