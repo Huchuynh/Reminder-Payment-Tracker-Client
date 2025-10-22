@@ -31,7 +31,6 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       <Sidebar {...currentUser} />
       <section className="flex h-full flex-1 flex-col">
         <MobileNavigation {...currentUser} />
-        <Header />
         <div className="main-content">
           {children}
         </div>

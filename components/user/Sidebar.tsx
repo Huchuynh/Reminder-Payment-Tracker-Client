@@ -1,11 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { avatarPlaceholderUrl, navItems } from "@/constants";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/auth/useAuth";
+import toast from "react-hot-toast";
+import { Button } from "../ui/button";
 
 interface Props {
   full_name: string;
@@ -15,6 +18,22 @@ interface Props {
 
 const Sidebar = ({ full_name, email, avatar }: Props) => {
   const pathname = usePathname();
+  const { logout } = useAuth();
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleLogout = async () => {
+    try {
+      setIsLoading(true);
+      await logout();
+      router.push("/sign-in");
+    } catch (error) {
+      toast.error("Failed to log out. Please try again.");
+      console.error("Error logging out:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <aside className="sidebar">
@@ -83,6 +102,15 @@ const Sidebar = ({ full_name, email, avatar }: Props) => {
           <p className="subtitle-2 capitalize">{full_name}</p>
           <p className="caption">{email}</p>
         </div>
+        <Button className="sign-out-button" onClick={handleLogout} disabled={isLoading}>
+          <Image
+            src="/assets/icons/logout.svg"
+            alt="logo"
+            width={24}
+            height={24}
+            className="w-6"
+          />
+        </Button>
       </div>
     </aside>
   );

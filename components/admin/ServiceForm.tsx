@@ -18,11 +18,13 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { toast } from "react-hot-toast";
 import { Service, ServiceRequest } from "@/models/service";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import FileUploader from "../shared/FileUploader";
 import { useService } from "@/hooks/service/useService";
 import { ApiResponse } from "@/models/api";
 import FileUpload from "./FileUpload";
+import { useAuth } from "@/hooks/auth/useAuth";
+import Loading from "../shared/Loading";
 
 interface ServiceFormProps {
   initialData?: Service;
@@ -39,8 +41,8 @@ const serviceFormSchema = () => {
 const ServiceForm = ({ initialData }: ServiceFormProps) => {
   const router = useRouter();
   const { createService, updateService } = useService();
+  const { currentUser, isLoading: isAuthLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
-
 
   const formSchema = serviceFormSchema();
   const form = useForm<z.infer<typeof formSchema>>({
@@ -60,13 +62,17 @@ const ServiceForm = ({ initialData }: ServiceFormProps) => {
       const response: ApiResponse<Service> = initialData
         ? await updateService(initialData.id, {
           name: values.name,
+          account_id: isAuthLoading ? undefined : currentUser?.id,
           provider: values.provider,
           icon: values.icon || "",
+          is_base: true,
         })
         : await createService({
           name: values.name,
+          account_id: isAuthLoading ? undefined : currentUser?.id,
           provider: values.provider,
           icon: values.icon || "",
+          is_base: true,
         });
 
       toast.success(response.message || `Service ${initialData ? "updated" : "created"} successfully.`);

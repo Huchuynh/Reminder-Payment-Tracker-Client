@@ -231,7 +231,7 @@
 
   /* Root Layout */
   .main-content {
-    @apply remove-scrollbar h-full flex-1 overflow-auto bg-light-400 px-5 py-7 sm:mr-7 sm:rounded-[30px] md:mb-7 md:px-9 md:py-10 !important;
+    @apply remove-scrollbar h-full flex-1 overflow-auto bg-light-400 px-5 py-7 sm:mr-7 sm:rounded-[30px] md:mb-7 md:mt-7 md:px-9 md:py-10 !important;
   }
 
   /* Dashboard */
@@ -484,6 +484,10 @@
 
   .search-result {
     @apply absolute left-0 top-16 z-50 flex w-full flex-col gap-3 rounded-[20px] bg-white p-4 !important;
+  }
+
+  .search-button {
+    @apply primary-btn h-[52px] shadow-drop-1 !important;
   }
 
   .empty-result {
