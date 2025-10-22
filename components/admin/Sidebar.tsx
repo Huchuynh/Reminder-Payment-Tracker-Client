@@ -25,10 +25,11 @@ const Sidebar = ({ full_name, email, avatar }: Props) => {
   const handleLogout = async () => {
     try {
       setIsLoading(true);
-      await logout();
+      const response = await logout();
+      toast.success(response);
       router.push("/sign-in");
-    } catch (error) {
-      toast.error("Failed to log out. Please try again.");
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to log out. Please try again.");
       console.error("Error logging out:", error);
     } finally {
       setIsLoading(false);

@@ -113,3 +113,8 @@ export const adminSideBarLinks = [
   //   text: "Account Requests",
   // },
 ];
+
+export const USER_ROLE = {
+  ADMIN: "admin",
+  USER: "user",
+};
