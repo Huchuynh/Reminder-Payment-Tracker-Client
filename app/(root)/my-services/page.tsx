@@ -13,6 +13,18 @@ import Loading from '@/components/shared/Loading'
 import { Service } from '@/models/service'
 import { getSubscriptionColumns } from './column'
 import { CustomPagination as Pagination } from "@/components/shared/Pagination";
+import Link from 'next/link'
+import { DateTimeRange, DateTimeRangePicker } from '@/components/shared/date-time-range-picker'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
+import Sort from '@/components/user/Sort'
+import SelectStatusComponent from '@/components/user/SelectStatusComponent'
+import Search from '@/components/user/Search'
 
 const defaultQuery: SubscriptionsApiPagination = {
     page: 1,
@@ -44,6 +56,17 @@ const MyServices = () => {
 
     const columns = getSubscriptionColumns(handleDeleteClick)
 
+    const [searchInput, setSearchInput] = useState(query.search || '');
+    const [sort, setSort] = useState({
+        sortBy: query.sort_by,
+        sortOrder: query.sort_order,
+    });
+    const [statusFilter, setStatusFilter] = useState(query.status);
+    const [range, setRange] = useState<DateTimeRange>({
+        from: undefined,
+        to: undefined,
+    });
+
     const handlePageChange = (page: number) => {
         setQuery((prev) => ({
             ...prev,
@@ -51,45 +74,48 @@ const MyServices = () => {
         }));
     };
 
+    const handleSearch = () => {
+        setQuery({
+            ...query,
+            search: searchInput,
+            sort_by: sort.sortBy,
+            sort_order: sort.sortOrder,
+            status: statusFilter,
+            start_date: range.from?.toISOString(),
+            end_date: range.to?.toISOString(),
+            page: 1,
+        })
+    }
+
     if (isSubscriptionsLoading || isAuthLoading) {
         return <Loading message="Loading Services..." size="lg" />;
     }
-
-
-    console.log(subscriptionsData);
-
 
     return (
         <div className="page-container">
             <section className="w-full">
                 <div className='flex items-center justify-between mb-8'>
                     <h1 className="h1 capitalize">My Services</h1>
-                    <Button type="button" className="uploader-button">
-                        <Image
-                            src="/assets/icons/add.svg"
-                            alt="Add Icon"
-                            width={24}
-                            height={24}
-                        />
-                        <p>New Service</p>
-                    </Button>
+                    <Link href="/my-services/new" className="text-white">
+                        <Button type="button" className="uploader-button">
+                            <Image
+                                src="/assets/icons/add.svg"
+                                alt="Add Icon"
+                                width={24}
+                                height={24}
+                            />
+                            <p>New Service</p>
+
+                        </Button>
+                    </Link>
                 </div>
 
-                <div className="flex items-center flex-wrap gap-4 mb-6">
-                    <div className="search">
-                        <div className="search-input-wrapper">
-
-                            <Input
-                                // value={query}
-                                placeholder="Search..."
-                                className="search-input"
-                            // onChange={(e) => setQuery(e.target.value)}
-                            />
-
-                        </div>
-
-                    </div>
-                    <Button className='search-button'>
+                <div className="flex items-center flex-wrap gap-7 mb-6">
+                    <Search setSearchInput={setSearchInput} />
+                    <DateTimeRangePicker onUpdate={({ range }) => setRange(range)} />
+                    <SelectStatusComponent setStatusFilter={setStatusFilter} />
+                    <Sort setSort={setSort} />
+                    <Button className='search-button' onClick={handleSearch}>
                         <Image
                             src="/assets/icons/search.svg"
                             alt="Search"
@@ -100,7 +126,7 @@ const MyServices = () => {
                 </div>
 
                 <div className="mt-7 w-full overflow-hidden">
-                    <div className="rounded-[18px] bg-white p-5 shadow-sm transition-all hover:shadow-drop-3">
+                    <div className="rounded-[18px] bg-white px-10 py-7 shadow-sm transition-all hover:shadow-drop-3">
                         <DataTable
                             columns={columns}
                             data={subscriptionsData?.data || []}
@@ -111,9 +137,6 @@ const MyServices = () => {
                             onPageChange={handlePageChange}
                         />
                     </div>
-
-
-
                 </div>
             </section>
         </div>

@@ -1,3 +1,4 @@
+import { serviceStatus } from "@/constants";
 import { SubscriptionStatus } from "@/models/subscription";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -239,12 +240,12 @@ export const getFileTypesParams = (type: string) => {
 export const getSubscriptionStatusColor = (status: string) => {
   switch (status) {
     case SubscriptionStatus.ACTIVE:
-      return "bg-green-100 text-green-800";
+      return serviceStatus[0].className;
     case SubscriptionStatus.EXPIRED:
-      return "bg-red-100 text-red-800";
+      return serviceStatus[1].className;
     case SubscriptionStatus.CANCELED:
-      return "bg-yellow-100 text-yellow-800";
+      return serviceStatus[2].className;
     default:
-      return "bg-gray-100 text-gray-800";
+      return serviceStatus[3].className;
   }
 }

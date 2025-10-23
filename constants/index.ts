@@ -56,28 +56,12 @@ export const actionsDropdownItems = [
 
 export const sortTypes = [
   {
-    label: "Date created (newest)",
-    value: "$createdAt-desc",
+    label: "Newest",
+    value: "created_at-desc",
   },
   {
-    label: "Created Date (oldest)",
-    value: "$createdAt-asc",
-  },
-  {
-    label: "Name (A-Z)",
-    value: "name-asc",
-  },
-  {
-    label: "Name (Z-A)",
-    value: "name-desc",
-  },
-  {
-    label: "Size (Highest)",
-    value: "size-desc",
-  },
-  {
-    label: "Size (Lowest)",
-    value: "size-asc",
+    label: "Oldest",
+    value: "created_at-asc",
   },
 ];
 
@@ -118,3 +102,22 @@ export const USER_ROLE = {
   ADMIN: "admin",
   USER: "user",
 };
+
+export const serviceStatus = [
+  {
+    value: 'active',
+    className: "bg-green-100 text-green-800",
+  },
+  {
+    value: 'expired',
+    className: "bg-red text-red-800",
+  },
+  {
+    value: 'canceled',
+    className: "bg-light-100 text-light-800",
+  },
+  {
+    value: 'expiring',
+    className: "bg-dark-100 text-dark-800",
+  },
+]

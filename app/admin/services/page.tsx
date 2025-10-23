@@ -44,7 +44,6 @@ const Services = () => {
             sort_order: pendingSortOrder,
             page: 1,
         })
-
     }
 
     const handlePageChange = (page: number) => {

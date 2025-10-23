@@ -43,7 +43,7 @@ export function DataTable<TData, TValue>({
         },
     })
 
-    return (<div className="overflow-hidden rounded-md border mb-3">
+    return (<div className="overflow-hidden rounded-md mb-3">
         <Table>
             <TableHeader>
                 {table.getHeaderGroups().map((headerGroup: any) => (

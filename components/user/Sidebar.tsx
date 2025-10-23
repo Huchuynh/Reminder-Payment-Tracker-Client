@@ -58,28 +58,34 @@ const Sidebar = ({ full_name, email, avatar }: Partial<Account>) => {
 
       <nav className="sidebar-nav">
         <ul className="flex flex-1 flex-col gap-6">
-          {navItems.map(({ url, name, icon }) => (
-            <Link key={name} href={url} className="lg:w-full">
-              <li
-                className={cn(
-                  "sidebar-nav-item",
-                  pathname === url && "shad-active"
-                )}
-              >
-                <Image
-                  src={icon}
-                  alt={name}
-                  width={24}
-                  height={24}
+          {navItems.map(({ url, name, icon }) => {
+            const isActive =
+              url === '/'
+                ? pathname === '/'
+                : pathname.startsWith(url);
+            return (
+              <Link key={name} href={url} className="lg:w-full">
+                <li
                   className={cn(
-                    "nav-icon",
-                    pathname === url && "nav-icon-active"
+                    "sidebar-nav-item",
+                    isActive && "shad-active"
                   )}
-                />
-                <p className="hidden lg:block">{name}</p>
-              </li>
-            </Link>
-          ))}
+                >
+                  <Image
+                    src={icon}
+                    alt={name}
+                    width={24}
+                    height={24}
+                    className={cn(
+                      "nav-icon",
+                      isActive && "nav-icon-active"
+                    )}
+                  />
+                  <p className="hidden lg:block">{name}</p>
+                </li>
+              </Link>
+            )
+          })}
         </ul>
       </nav>
 

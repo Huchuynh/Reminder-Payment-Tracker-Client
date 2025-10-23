@@ -15,6 +15,7 @@ export interface Subscription {
     end_date: string;
     plan: string;
     status: SubscriptionStatus;
+    notes?: string;
     created_at: string;
     updated_at: string;
 }
