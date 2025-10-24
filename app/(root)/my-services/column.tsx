@@ -74,10 +74,10 @@ export const getSubscriptionColumns = (onDeleteClick: (service: Service) => void
         id: 'actions',
         header: 'Actions',
         cell: ({ row }: { row: any }) => {
-            const service = row.original;
+            const subscription = row.original;
             return (
                 <div className="flex gap-2" >
-                    <Link href={`/admin/services/${service.id}`}>
+                    <Link href={`/my-services/${subscription.id}`}>
                         <Button size="sm" variant="outline" >
                             <Image
                                 src="/assets/icons/admin/edit.svg"
@@ -87,7 +87,7 @@ export const getSubscriptionColumns = (onDeleteClick: (service: Service) => void
                             />
                         </Button>
                     </Link>
-                    <Button size="sm" variant="outline" onClick={() => onDeleteClick(service)}>
+                    <Button size="sm" variant="outline" onClick={() => onDeleteClick(subscription)}>
                         <Image
                             src="/assets/icons/admin/trash.svg"
                             alt="Delete"

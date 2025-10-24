@@ -85,7 +85,7 @@ const Sidebar = ({ full_name, email, avatar }: Props) => {
 
       <div className="user">
         <Image
-          src={avatar || avatarPlaceholderUrl}
+          src={avatar ?? avatarPlaceholderUrl}
           alt="Avatar"
           width={44}
           height={44}

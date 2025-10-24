@@ -1,10 +1,10 @@
 import axiosInstance from "@/lib/actions/axios";
-import { ServiceRequest } from "@/models/service";
+import { SubscriptionRequest } from "@/models/subscription";
 
 const prefix = "/subscriptions";
 
 export const subscriptionApi = {
-    async createSubscription(request: ServiceRequest) {
+    async createSubscription(request: SubscriptionRequest) {
         try {
             const response = await axiosInstance.post(`${prefix}`, request);
             return response.data;
@@ -13,7 +13,7 @@ export const subscriptionApi = {
         }
     },
 
-    async updateSubscription(id: number, request: ServiceRequest) {
+    async updateSubscription(id: number, request: SubscriptionRequest) {
         try {
             const response = await axiosInstance.put(`${prefix}/${id}`, request);
             return response.data;

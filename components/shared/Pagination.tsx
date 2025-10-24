@@ -52,7 +52,6 @@ export function CustomPagination({ currentPage, lastPage, onPageChange }: Custom
                         <PaginationItem key={idx}>
                             <PaginationLink>
                                 <Button
-                                    className='primary-btn'
                                     variant={page === currentPage ? 'default' : 'outline'}
                                     onClick={() => onPageChange(page as number)}
                                 >

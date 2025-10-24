@@ -2,13 +2,13 @@
 
 import { subscriptionApi } from "@/api/subscription";
 import { ApiPagination } from "@/models/api";
-import { ServiceRequest } from "@/models/service";
+import { SubscriptionRequest } from "@/models/subscription";
 import useSWR from "swr";
 import qs from 'qs';
 import toast from "react-hot-toast";
 
 export function useSubscription() {
-    async function createSubscription(request: ServiceRequest) {
+    async function createSubscription(request: SubscriptionRequest) {
         try {
             const response = await subscriptionApi.createSubscription(request);
             return response;
@@ -17,7 +17,7 @@ export function useSubscription() {
         }
     }
 
-    async function updateSubscription(id: number, request: ServiceRequest) {
+    async function updateSubscription(id: number, request: SubscriptionRequest) {
         try {
             const response = await subscriptionApi.updateSubscription(id, request);
             return response;
@@ -29,13 +29,13 @@ export function useSubscription() {
     function getSubscription(id: number) {
         try {
             const response = useSWR(
-                ['GET_SERVICE', id],
+                ['GET_SUBSCRIPTION', id],
                 async () => await subscriptionApi.getSubscription(id),
                 { revalidateOnFocus: false }
             );
             return response;
         } catch (error: any) {
-            toast.error("Failed to fetch service: " + error?.message || error?.response?.data);
+            toast.error("Failed to fetch subscription: " + error?.message || error?.response?.data);
             throw error;
         }
 
@@ -50,7 +50,7 @@ export function useSubscription() {
             );
             return response;
         } catch (error: any) {
-            toast.error("Failed to fetch services: " + error?.message || error?.response?.data);
+            toast.error("Failed to fetch subscriptions: " + error?.message || error?.response?.data);
             throw error;
         }
     }

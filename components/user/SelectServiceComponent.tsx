@@ -57,7 +57,7 @@ export function SelectServiceComponent() {
                 >
                     {value
                         ? frameworks.find((framework) => framework.value === value)?.label
-                        : "Select framework..."}
+                        : "Select services..."}
                     <ChevronsUpDown className="opacity-50" />
                 </Button>
             </PopoverTrigger>

@@ -75,7 +75,7 @@ const MobileNavigation = ({
             <SheetTitle>
               <div className="header-user">
                 <Image
-                  src={avatar || avatarPlaceholderUrl}
+                  src={avatar ?? avatarPlaceholderUrl}
                   alt="User"
                   width={44}
                   height={44}

@@ -234,7 +234,7 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild>
+      <PopoverTrigger asChild className="shad-no-focus h-11 w-full rounded-[8px] border-transparent bg-white !shadow-sm sm:w-[400px]">
         <Button
           variant="outline"
           className={cn(
@@ -255,7 +255,7 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
       <PopoverContent className="w-auto p-0" align={align} sideOffset={4}>
         <div className="flex flex-col lg:flex-row gap-4">
           {/* Calendar Section */}
-          <div className="space-y-4 p-4">
+          <div className="space-y-4 p-4 flex gap-5">
             <div className="hidden lg:flex space-x-4">
               {/* Two calendars side by side for desktop */}
               <Calendar
@@ -296,13 +296,13 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
               />
             </div>
 
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col justify-between items-center">
               <DateTimeInput
                 value={range.from}
                 onChange={handleFromDateTimeChange}
                 label="Start"
               />
-              <ChevronRightIcon className="mx-2 h-4 w-4" />
+              {/* <ChevronRightIcon className="mx-2 h-4 w-4" /> */}
               <DateTimeInput
                 value={range.to}
                 onChange={handleToDateTimeChange}
@@ -341,9 +341,7 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
           <Button
             onClick={() => {
               setIsOpen(false);
-              if (!areRangesEqual(range, openedRangeRef.current)) {
-                onUpdate?.({ range });
-              }
+              onUpdate?.({ range });
             }}
           >
             Update

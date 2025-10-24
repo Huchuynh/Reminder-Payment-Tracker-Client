@@ -99,7 +99,7 @@ const Sidebar = ({ full_name, email, avatar }: Partial<Account>) => {
 
       <div className="sidebar-user-info">
         <Image
-          src={avatar || avatarPlaceholderUrl}
+          src={avatar ?? avatarPlaceholderUrl}
           alt="Avatar"
           width={44}
           height={44}

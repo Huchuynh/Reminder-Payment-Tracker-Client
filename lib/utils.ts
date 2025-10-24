@@ -112,6 +112,10 @@ export const formatDateTime = (isoString: string | null | undefined) => {
   return `${time}, ${day} ${month}`;
 };
 
+export function formatDateString(dateString: string) {
+  return new Date(dateString).toLocaleString("sv-SE").replace("T", " ");
+}
+
 export const getFileIcon = (
   extension: string | undefined,
   // type: FileType | string,

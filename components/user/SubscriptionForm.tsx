@@ -24,7 +24,7 @@ import { useService } from "@/hooks/service/useService";
 import { ApiResponse } from "@/models/api";
 import { useAuth } from "@/hooks/auth/useAuth";
 import Loading from "../shared/Loading";
-import { Subscription } from "@/models/subscription";
+import { Subscription, SubscriptionStatus } from "@/models/subscription";
 import {
     Tabs,
     TabsContent,
@@ -40,9 +40,11 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { DateTimeRangePicker } from "../shared/date-time-range-picker";
+import { DateTimeRange, DateTimeRangePicker } from "../shared/date-time-range-picker";
 import { Textarea } from "../ui/textarea";
 import { SelectServiceComponent } from "./SelectServiceComponent";
+import { useSubscription } from "@/hooks/subscription/useSubscription";
+import { formatDateString } from "@/lib/utils";
 
 interface SubscriptionFormProps {
     initialData?: Subscription;
@@ -55,7 +57,7 @@ const subscriptionFormSchema = () => {
         icon: z.string().optional(),
         start_date: z.string(),
         end_date: z.string(),
-        plan: z.string(),
+        plan: z.string().min(2).max(255),
         notes: z.string().optional(),
     });
 };
@@ -63,7 +65,12 @@ const subscriptionFormSchema = () => {
 const SubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
     const router = useRouter();
     const { createService, updateService } = useService();
+    const { createSubscription, updateSubscription } = useSubscription();
     const { currentUser, isLoading: isAuthLoading } = useAuth();
+    const [range, setRange] = useState<DateTimeRange>({
+        from: undefined,
+        to: undefined,
+    });
     const [isLoading, setIsLoading] = useState(false);
 
     const formSchema = subscriptionFormSchema();
@@ -81,34 +88,71 @@ const SubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
     });
 
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
-        // setIsLoading(true);
+        setIsLoading(true);
 
-        // try {
-        //     const response: ApiResponse<Subscription> = initialData
-        //         ? await updateService(initialData.id, {
-        //             name: values.name,
-        //             account_id: isAuthLoading ? undefined : currentUser?.id,
-        //             provider: values.provider,
-        //             icon: values.icon || "",
-        //             is_base: true,
-        //         })
-        //         : await createService({
-        //             name: values.name,
-        //             account_id: isAuthLoading ? undefined : currentUser?.id,
-        //             provider: values.provider,
-        //             icon: values.icon || "",
-        //             is_base: true,
-        //         });
+        try {
+            const serviceResponse: ApiResponse<Subscription> = initialData
+                ? await updateService(initialData.id, {
+                    name: values.name,
+                    account_id: isAuthLoading ? undefined : currentUser?.id,
+                    provider: values.provider,
+                    icon: values.icon || "",
+                    is_base: true,
+                })
+                : await createService({
+                    name: values.name,
+                    account_id: isAuthLoading ? undefined : currentUser?.id,
+                    provider: values.provider,
+                    icon: values.icon || "",
+                    is_base: true,
+                });
 
-        //     toast.success(response.message || `Service ${initialData ? "updated" : "created"} successfully.`);
-        //     router.refresh();
-        //     router.push("/admin/services");
-        // } catch (error: any) {
-        //     toast.error(error?.message || "Failed to submit service. Please try again.");
-        //     console.log("Failed to submit service:", error);
-        // } finally {
-        //     setIsLoading(false);
-        // }
+            const serviceId = serviceResponse.data?.id;
+            // const serviceId = 28;
+            if (!serviceId) {
+                throw new Error("Failed to obtain service id from service response.");
+            }
+
+            console.log({
+                account_id: isAuthLoading ? undefined : currentUser?.id,
+                service_id: serviceId,
+                start_date: formatDateString(range.from?.toString() || "") || "",
+                end_date: formatDateString(range.to?.toString() || "") || "",
+                status: SubscriptionStatus.ACTIVE,
+                plan: values.plan,
+                notes: values.notes,
+            });
+
+
+            const subscriptionResponse: ApiResponse<Subscription> = initialData
+                ? await updateSubscription(initialData.id, {
+                    account_id: isAuthLoading ? undefined : currentUser?.id,
+                    service_id: serviceId,
+                    start_date: values.start_date,
+                    end_date: values.end_date,
+                    status: initialData.status,
+                    plan: values.plan,
+                    notes: values.notes,
+                })
+                : await createSubscription({
+                    account_id: isAuthLoading ? undefined : currentUser?.id,
+                    service_id: serviceId,
+                    start_date: formatDateString(range.from?.toString() || "") || "",
+                    end_date: formatDateString(range.to?.toString() || "") || "",
+                    status: SubscriptionStatus.ACTIVE,
+                    plan: values.plan,
+                    notes: values.notes,
+                });
+
+            toast.success(`Service ${initialData ? "updated" : "created"} successfully.`);
+            router.refresh();
+            router.push("/my-services");
+        } catch (error: any) {
+            toast.error(error?.message || "Failed to create service. Please try again.");
+            console.log("Failed to create service:", error);
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -214,7 +258,7 @@ const SubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
                                         <FormLabel className="shad-form-label">Duration</FormLabel>
                                         <FormControl>
                                             <div className="flex justify-center">
-                                                <DateTimeRangePicker />
+                                                <DateTimeRangePicker onUpdate={({ range }) => setRange(range)} />
                                             </div>
                                         </FormControl>
                                     </div>
