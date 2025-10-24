@@ -28,7 +28,7 @@ export const navItems = [
 
 export const actionsDropdownItems = [
   {
-    label: "Rename",
+    label: "Edit",
     icon: "/assets/icons/edit.svg",
     value: "rename",
   },
@@ -36,16 +36,6 @@ export const actionsDropdownItems = [
     label: "Details",
     icon: "/assets/icons/info.svg",
     value: "details",
-  },
-  {
-    label: "Share",
-    icon: "/assets/icons/share.svg",
-    value: "share",
-  },
-  {
-    label: "Download",
-    icon: "/assets/icons/download.svg",
-    value: "download",
   },
   {
     label: "Delete",
@@ -67,6 +57,8 @@ export const sortTypes = [
 
 export const avatarPlaceholderUrl =
   "https://img.freepik.com/free-psd/3d-illustration-person-with-sunglasses_23-2149436188.jpg";
+
+export const servicePlaceholderUrl = "/assets/icons/admin/service.svg";
 
 export const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 

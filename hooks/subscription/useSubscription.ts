@@ -1,11 +1,12 @@
 'use client';
 
-import { subscriptionApi } from "@/api/subscription";
-import { ApiPagination } from "@/models/api";
+import { prefix, subscriptionApi } from "@/api/subscription";
+import { SubscriptionsApiPagination } from "@/models/api";
 import { SubscriptionRequest } from "@/models/subscription";
 import useSWR from "swr";
 import qs from 'qs';
 import toast from "react-hot-toast";
+import useSWRInfinite from "swr/infinite";
 
 export function useSubscription() {
     async function createSubscription(request: SubscriptionRequest) {
@@ -41,20 +42,38 @@ export function useSubscription() {
 
     }
 
-    function getSubscriptionsByAccount(query: ApiPagination) {
+    function getSubscriptionsByAccount(query: SubscriptionsApiPagination) {
         try {
-            const response = useSWR(
-                ['GET_SUBSCRIPTIONS_BY_ACCOUNT', query],
-                async () => await subscriptionApi.getSubscriptionsByAccount(qs.stringify(query)),
-                { revalidateOnFocus: false }
+            const response = useSWRInfinite(
+                (index: number, previousPageData: any) => {
+
+                    const page = index + 1;
+                    const newQuery = {
+                        ...query,
+                        page: page,
+                    };
+
+
+                    if (previousPageData) {
+                        const totalPages = previousPageData.meta.last_page;
+                        if (page > totalPages) return null;
+                    }
+
+                    return `${prefix}?${qs.stringify(newQuery)}`;
+                },
+                async (url: string) => {
+                    const response = await subscriptionApi.getSubscriptionsByAccount(url);
+                    return response;
+                },
+                { revalidateFirstPage: false }
             );
+
             return response;
         } catch (error: any) {
             toast.error("Failed to fetch subscriptions: " + error?.message || error?.response?.data);
             throw error;
         }
     }
-
 
     return {
         createSubscription,

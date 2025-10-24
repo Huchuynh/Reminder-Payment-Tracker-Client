@@ -1,30 +1,20 @@
 'use client'
 
-import React, { useContext, useState } from 'react'
+import React, { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
-import { Input } from '@/components/ui/input'
-import { DataTable } from '@/components/shared/DataTable'
 import { useSubscription } from '@/hooks/subscription/useSubscription'
 import { SubscriptionsApiPagination } from '@/models/api'
-import { SubscriptionStatus } from '@/models/subscription'
+import { Subscription, SubscriptionStatus } from '@/models/subscription'
 import { useAuth } from '@/hooks/auth/useAuth'
 import Loading from '@/components/shared/Loading'
-import { Service } from '@/models/service'
-import { getSubscriptionColumns } from './column'
-import { CustomPagination as Pagination } from "@/components/shared/Pagination";
 import Link from 'next/link'
 import { DateTimeRange, DateTimeRangePicker } from '@/components/shared/date-time-range-picker'
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
 import Sort from '@/components/user/Sort'
 import SelectStatusComponent from '@/components/user/SelectStatusComponent'
 import Search from '@/components/user/Search'
+import { useInView } from 'react-intersection-observer';
+import Card from '@/components/user/Card'
 
 const defaultQuery: SubscriptionsApiPagination = {
     page: 1,
@@ -44,17 +34,14 @@ const MyServices = () => {
     const [query, setQuery] = useState<SubscriptionsApiPagination>(
         { ...defaultQuery, account_id: currentUser?.id }
     );
-    const { data: subscriptionsData, isLoading: isSubscriptionsLoading } = getSubscriptionsByAccount(query);
-
-    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-    const [selectedService, setSelectedService] = useState<Service | null>(null);
-
-    const handleDeleteClick = (service: Service) => {
-        setSelectedService(service);
-        setDeleteDialogOpen(true);
-    };
-
-    const columns = getSubscriptionColumns(handleDeleteClick)
+    const {
+        data: subscriptionsData,
+        isLoading: isSubscriptionsLoading,
+        isValidating,
+        size,
+        setSize,
+        mutate
+    } = getSubscriptionsByAccount(query);
 
     const [searchInput, setSearchInput] = useState(query.search || '');
     const [sort, setSort] = useState({
@@ -67,12 +54,11 @@ const MyServices = () => {
         to: undefined,
     });
 
-    const handlePageChange = (page: number) => {
-        setQuery((prev) => ({
-            ...prev,
-            page,
-        }));
-    };
+    const { ref } = useInView({
+        onChange(inView) {
+            if (inView) setSize((x) => x + 1);
+        },
+    });
 
     const handleSearch = () => {
         setQuery({
@@ -90,6 +76,11 @@ const MyServices = () => {
     if (isSubscriptionsLoading || isAuthLoading) {
         return <Loading message="Loading Services..." size="lg" />;
     }
+
+    const subscriptionList: Array<Subscription> = subscriptionsData?.flatMap((page) => page?.data) || [];
+
+    const showLoadMore = (subscriptionsData?.[0]?.meta.total ?? 0) > subscriptionList.length;
+    const loadingMore = isValidating && subscriptionList.length > 0;
 
     return (
         <div className="page-container">
@@ -125,19 +116,24 @@ const MyServices = () => {
                     </Button>
                 </div>
 
-                <div className="mt-7 w-full overflow-hidden">
-                    <div className="rounded-[18px] bg-white px-10 py-7 shadow-sm transition-all hover:shadow-drop-3">
-                        <DataTable
-                            columns={columns}
-                            data={subscriptionsData?.data || []}
-                        />
-                        <Pagination
-                            currentPage={subscriptionsData?.meta.current_page}
-                            lastPage={subscriptionsData?.meta.last_page}
-                            onPageChange={handlePageChange}
-                        />
+                {subscriptionList.length > 0 ? (
+                    <section className="file-list">
+                        {subscriptionList.map((subscription: Subscription) => (
+                            <Card key={subscription.id} subscription={subscription} />
+                        ))}
+                    </section>
+                ) : (
+                    <p className="empty-list">No Services Found</p>
+                )}
+
+                {showLoadMore && (
+                    <div className='flex justify-center' ref={ref}>
+                        {loadingMore &&
+                            <div
+                                className="rounded-full border-t-transparent border-brand animate-spin h-16 w-16 border-4 mt-3"
+                            ></div>}
                     </div>
-                </div>
+                )}
             </section>
         </div>
     )

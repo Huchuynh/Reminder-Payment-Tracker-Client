@@ -1,7 +1,7 @@
 import axiosInstance from "@/lib/actions/axios";
 import { SubscriptionRequest } from "@/models/subscription";
 
-const prefix = "/subscriptions";
+export const prefix = "/subscriptions";
 
 export const subscriptionApi = {
     async createSubscription(request: SubscriptionRequest) {

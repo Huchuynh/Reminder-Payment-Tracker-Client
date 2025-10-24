@@ -108,21 +108,9 @@ const SubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
                 });
 
             const serviceId = serviceResponse.data?.id;
-            // const serviceId = 28;
             if (!serviceId) {
                 throw new Error("Failed to obtain service id from service response.");
             }
-
-            console.log({
-                account_id: isAuthLoading ? undefined : currentUser?.id,
-                service_id: serviceId,
-                start_date: formatDateString(range.from?.toString() || "") || "",
-                end_date: formatDateString(range.to?.toString() || "") || "",
-                status: SubscriptionStatus.ACTIVE,
-                plan: values.plan,
-                notes: values.notes,
-            });
-
 
             const subscriptionResponse: ApiResponse<Subscription> = initialData
                 ? await updateSubscription(initialData.id, {
