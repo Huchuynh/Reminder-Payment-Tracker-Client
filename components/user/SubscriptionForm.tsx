@@ -97,14 +97,14 @@ const SubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
                     account_id: isAuthLoading ? undefined : currentUser?.id,
                     provider: values.provider,
                     icon: values.icon || "",
-                    is_base: true,
+                    is_base: false,
                 })
                 : await createService({
                     name: values.name,
                     account_id: isAuthLoading ? undefined : currentUser?.id,
                     provider: values.provider,
                     icon: values.icon || "",
-                    is_base: true,
+                    is_base: false,
                 });
 
             const serviceId = serviceResponse.data?.id;
@@ -213,7 +213,66 @@ const SubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
                                 )}
                             />
                         </div>
+                        <div className="flex gap-3">
+                            <FormField
+                                control={form.control}
+                                name="name"
+                                render={({ field }) => (
+                                    <FormItem className="w-1/2">
+                                        <div className="shad-form-item bg-white">
+                                            <FormLabel className="shad-form-label">Duration</FormLabel>
+                                            <FormControl>
+                                                <div className="flex justify-center">
+                                                    <DateTimeRangePicker onUpdate={({ range }) => setRange(range)} />
+                                                </div>
+                                            </FormControl>
+                                        </div>
 
+                                        <FormMessage className="shad-form-message" />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="plan"
+                                render={({ field }) => (
+                                    <FormItem className="w-1/2">
+                                        <div className="shad-form-item bg-white">
+                                            <FormLabel className="shad-form-label">Plan</FormLabel>
+                                            <FormControl>
+                                                <Input
+                                                    placeholder="Enter plan name"
+                                                    className="shad-input"
+                                                    {...field}
+                                                />
+                                            </FormControl>
+                                        </div>
+
+                                        <FormMessage className="shad-form-message" />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
+
+                        <FormField
+                            control={form.control}
+                            name="notes"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <div className="flex flex-col justify-center rounded-xl border border-light-300 px-4 py-1 shadow-drop-1 bg-white w-full">
+                                        <FormLabel className="shad-form-label">Notes</FormLabel>
+                                        <FormControl>
+                                            <Textarea
+                                                placeholder="Enter additional notes"
+                                                className="shad-input"
+                                                {...field}
+                                            />
+                                        </FormControl>
+                                        <FormMessage className="shad-form-message" />
+                                    </div>
+                                </FormItem>
+                            )}
+                        />
 
                     </TabsContent>
                     <TabsContent value="templates">
@@ -235,67 +294,6 @@ const SubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
                             )}
                         />
                     </TabsContent>
-
-                    <div className="flex gap-3">
-                        <FormField
-                            control={form.control}
-                            name="name"
-                            render={({ field }) => (
-                                <FormItem className="w-1/2">
-                                    <div className="shad-form-item bg-white">
-                                        <FormLabel className="shad-form-label">Duration</FormLabel>
-                                        <FormControl>
-                                            <div className="flex justify-center">
-                                                <DateTimeRangePicker onUpdate={({ range }) => setRange(range)} />
-                                            </div>
-                                        </FormControl>
-                                    </div>
-
-                                    <FormMessage className="shad-form-message" />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="plan"
-                            render={({ field }) => (
-                                <FormItem className="w-1/2">
-                                    <div className="shad-form-item bg-white">
-                                        <FormLabel className="shad-form-label">Plan</FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                placeholder="Enter plan name"
-                                                className="shad-input"
-                                                {...field}
-                                            />
-                                        </FormControl>
-                                    </div>
-
-                                    <FormMessage className="shad-form-message" />
-                                </FormItem>
-                            )}
-                        />
-                    </div>
-
-                    <FormField
-                        control={form.control}
-                        name="notes"
-                        render={({ field }) => (
-                            <FormItem>
-                                <div className="flex flex-col justify-center rounded-xl border border-light-300 px-4 py-1 shadow-drop-1 bg-white w-full">
-                                    <FormLabel className="shad-form-label">Notes</FormLabel>
-                                    <FormControl>
-                                        <Textarea
-                                            placeholder="Enter additional notes"
-                                            className="shad-input"
-                                            {...field}
-                                        />
-                                    </FormControl>
-                                    <FormMessage className="shad-form-message" />
-                                </div>
-                            </FormItem>
-                        )}
-                    />
 
                     <div className="flex justify-center w-full">
                         <Button

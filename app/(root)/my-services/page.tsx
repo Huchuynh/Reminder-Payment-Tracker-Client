@@ -15,25 +15,25 @@ import SelectStatusComponent from '@/components/user/SelectStatusComponent'
 import Search from '@/components/user/Search'
 import { useInView } from 'react-intersection-observer';
 import Card from '@/components/user/Card'
-
-const defaultQuery: SubscriptionsApiPagination = {
-    page: 1,
-    limit: 5,
-    sort_by: 'created_at',
-    sort_order: 'desc',
-    search: '',
-    account_id: undefined,
-    start_date: undefined,
-    end_date: undefined,
-    status: SubscriptionStatus.ACTIVE,
-}
+import { formatDateString } from '@/lib/utils'
+import { useGetSubscriptionList } from '@/hooks/subscription/useGetSubscriptionList'
 
 const MyServices = () => {
     const { currentUser, isLoading: isAuthLoading } = useAuth();
-    const { getSubscriptionsByAccount } = useSubscription();
-    const [query, setQuery] = useState<SubscriptionsApiPagination>(
-        { ...defaultQuery, account_id: currentUser?.id }
-    );
+
+    const defaultQuery: SubscriptionsApiPagination = {
+        page: 1,
+        limit: 9,
+        sort_by: 'created_at',
+        sort_order: 'desc',
+        search: '',
+        account_id: currentUser?.id,
+        start_date: undefined,
+        end_date: undefined,
+        status: SubscriptionStatus.ACTIVE,
+    };
+
+    const [query, setQuery] = useState<SubscriptionsApiPagination>(defaultQuery);
     const {
         data: subscriptionsData,
         isLoading: isSubscriptionsLoading,
@@ -41,9 +41,9 @@ const MyServices = () => {
         size,
         setSize,
         mutate
-    } = getSubscriptionsByAccount(query);
+    } = useGetSubscriptionList(query);
 
-    const [searchInput, setSearchInput] = useState(query.search || '');
+    const [searchInput, setSearchInput] = useState('');
     const [sort, setSort] = useState({
         sortBy: query.sort_by,
         sortOrder: query.sort_order,
@@ -54,12 +54,6 @@ const MyServices = () => {
         to: undefined,
     });
 
-    const { ref } = useInView({
-        onChange(inView) {
-            if (inView) setSize((x) => x + 1);
-        },
-    });
-
     const handleSearch = () => {
         setQuery({
             ...query,
@@ -67,19 +61,25 @@ const MyServices = () => {
             sort_by: sort.sortBy,
             sort_order: sort.sortOrder,
             status: statusFilter,
-            start_date: range.from?.toISOString(),
-            end_date: range.to?.toISOString(),
+            start_date: formatDateString(range.from?.toString() ?? ''),
+            end_date: formatDateString(range.to?.toString() ?? ''),
             page: 1,
         })
     }
 
+    const { ref } = useInView({
+        onChange(inView) {
+            if (inView) setSize((x) => x + 1);
+        },
+    });
     if (isSubscriptionsLoading || isAuthLoading) {
         return <Loading message="Loading Services..." size="lg" />;
     }
 
     const subscriptionList: Array<Subscription> = subscriptionsData?.flatMap((page) => page?.data) || [];
 
-    const showLoadMore = (subscriptionsData?.[0]?.meta.total ?? 0) > subscriptionList.length;
+    const totalSubscriptions = subscriptionsData?.[0]?.meta.total || 0;
+    const showLoadMore = totalSubscriptions > subscriptionList.length;
     const loadingMore = isValidating && subscriptionList.length > 0;
 
     return (

@@ -42,43 +42,9 @@ export function useSubscription() {
 
     }
 
-    function getSubscriptionsByAccount(query: SubscriptionsApiPagination) {
-        try {
-            const response = useSWRInfinite(
-                (index: number, previousPageData: any) => {
-
-                    const page = index + 1;
-                    const newQuery = {
-                        ...query,
-                        page: page,
-                    };
-
-
-                    if (previousPageData) {
-                        const totalPages = previousPageData.meta.last_page;
-                        if (page > totalPages) return null;
-                    }
-
-                    return `${prefix}?${qs.stringify(newQuery)}`;
-                },
-                async (url: string) => {
-                    const response = await subscriptionApi.getSubscriptionsByAccount(url);
-                    return response;
-                },
-                { revalidateFirstPage: false }
-            );
-
-            return response;
-        } catch (error: any) {
-            toast.error("Failed to fetch subscriptions: " + error?.message || error?.response?.data);
-            throw error;
-        }
-    }
-
     return {
         createSubscription,
         updateSubscription,
         getSubscription,
-        getSubscriptionsByAccount
     };
 }
