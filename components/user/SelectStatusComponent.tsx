@@ -7,15 +7,25 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { usePathname, useRouter } from "next/navigation";
-import { serviceStatus, sortTypes } from "@/constants";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { serviceStatus } from "@/constants";
 import { Badge } from "../ui/badge";
-import { Dispatch, SetStateAction } from "react";
 import { SubscriptionStatus } from "@/models/subscription";
 
-const SelectStatusComponent = ({ setStatusFilter }: { setStatusFilter: Dispatch<SetStateAction<SubscriptionStatus>> }) => {
+const SelectStatusComponent = () => {
+    const path = usePathname();
+    const searchParams = useSearchParams();
+    const { replace } = useRouter();
+
+    const handleSelect = (value: SubscriptionStatus) => {
+        const params = new URLSearchParams(searchParams);
+        if (value) params.set('status', value);
+        else params.delete('status');
+        replace(`${path}?${params.toString()}`);
+    };
+
     return (
-        <Select onValueChange={(value: SubscriptionStatus) => setStatusFilter(value)} defaultValue={serviceStatus[0].value}>
+        <Select onValueChange={handleSelect} defaultValue={searchParams.get('status')?.toString() ?? serviceStatus[0].value}>
             <SelectTrigger className="sort-select">
                 <SelectValue placeholder={serviceStatus[0].value} />
             </SelectTrigger>

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 import { useSubscription } from '@/hooks/subscription/useSubscription'
@@ -17,54 +17,47 @@ import { useInView } from 'react-intersection-observer';
 import Card from '@/components/user/Card'
 import { formatDateString } from '@/lib/utils'
 import { useGetSubscriptionList } from '@/hooks/subscription/useGetSubscriptionList'
+import { dateRangesMode } from '@/constants'
+import { useSearchParams } from 'next/navigation'
+import ServiceSkelonton from '@/components/user/ServiceSkelonton'
+
+const perPage = 9;
 
 const MyServices = () => {
+    const searchParams = useSearchParams();
     const { currentUser, isLoading: isAuthLoading } = useAuth();
 
-    const defaultQuery: SubscriptionsApiPagination = {
-        page: 1,
-        limit: 9,
-        sort_by: 'created_at',
-        sort_order: 'desc',
-        search: '',
-        account_id: currentUser?.id,
-        start_date: undefined,
-        end_date: undefined,
-        status: SubscriptionStatus.ACTIVE,
+    const buildQueryObject = () => {
+        const params = new URLSearchParams(searchParams);
+        const sortBy = params.get('sort')?.toString().split("-")[0] ?? 'created_at';
+        const sortOrder = params.get('sort')?.toString().split("-")[1] ?? 'desc';
+
+        return {
+            page: 1,
+            limit: perPage,
+            account_id: currentUser?.id,
+            search: params.get('search')?.toString() ?? '',
+            sort_by: sortBy,
+            sort_order: sortOrder,
+            status: params.get('status') as SubscriptionStatus ?? SubscriptionStatus.ACTIVE,
+            start_date: decodeURIComponent(params.get('start_date')?.replace(/\+/g, ' ') ?? ''),
+            end_date: decodeURIComponent(params.get('end_date')?.replace(/\+/g, ' ') ?? ''),
+        };
     };
 
-    const [query, setQuery] = useState<SubscriptionsApiPagination>(defaultQuery);
+    const [query, setQuery] = useState<SubscriptionsApiPagination>(buildQueryObject());
+
     const {
         data: subscriptionsData,
         isLoading: isSubscriptionsLoading,
         isValidating,
-        size,
         setSize,
         mutate
     } = useGetSubscriptionList(query);
 
-    const [searchInput, setSearchInput] = useState('');
-    const [sort, setSort] = useState({
-        sortBy: query.sort_by,
-        sortOrder: query.sort_order,
-    });
-    const [statusFilter, setStatusFilter] = useState(query.status);
-    const [range, setRange] = useState<DateTimeRange>({
-        from: undefined,
-        to: undefined,
-    });
-
     const handleSearch = () => {
-        setQuery({
-            ...query,
-            search: searchInput,
-            sort_by: sort.sortBy,
-            sort_order: sort.sortOrder,
-            status: statusFilter,
-            start_date: formatDateString(range.from?.toString() ?? ''),
-            end_date: formatDateString(range.to?.toString() ?? ''),
-            page: 1,
-        })
+        setQuery(buildQueryObject);
+        mutate();
     }
 
     const { ref } = useInView({
@@ -72,9 +65,6 @@ const MyServices = () => {
             if (inView) setSize((x) => x + 1);
         },
     });
-    if (isSubscriptionsLoading || isAuthLoading) {
-        return <Loading message="Loading Services..." size="lg" />;
-    }
 
     const subscriptionList: Array<Subscription> = subscriptionsData?.flatMap((page) => page?.data) || [];
 
@@ -102,10 +92,10 @@ const MyServices = () => {
                 </div>
 
                 <div className="flex items-center flex-wrap gap-7 mb-6">
-                    <Search setSearchInput={setSearchInput} />
-                    <DateTimeRangePicker onUpdate={({ range }) => setRange(range)} />
-                    <SelectStatusComponent setStatusFilter={setStatusFilter} />
-                    <Sort setSort={setSort} />
+                    <Search />
+                    <DateTimeRangePicker mode={dateRangesMode.FILTER} />
+                    <SelectStatusComponent />
+                    <Sort />
                     <Button className='search-button' onClick={handleSearch}>
                         <Image
                             src="/assets/icons/search.svg"
@@ -116,18 +106,20 @@ const MyServices = () => {
                     </Button>
                 </div>
 
-                {subscriptionList.length > 0 ? (
-                    <section className="file-list">
-                        {subscriptionList.map((subscription: Subscription) => (
-                            <Card key={subscription.id} subscription={subscription} />
-                        ))}
-                    </section>
-                ) : (
-                    <p className="empty-list">No Services Found</p>
-                )}
+                {isSubscriptionsLoading ?
+                    <ServiceSkelonton number={perPage} />
+                    : subscriptionList.length > 0 ? (
+                        <section className="file-list">
+                            {subscriptionList.map((subscription: Subscription) => (
+                                <Card key={subscription.id} subscription={subscription} />
+                            ))}
+                        </section>
+                    ) : (
+                        <p className="empty-list">No Services Found</p>
+                    )}
 
                 {showLoadMore && (
-                    <div className='flex justify-center' ref={ref}>
+                    <div className='flex justify-center mt-5' ref={ref}>
                         {loadingMore &&
                             <div
                                 className="rounded-full border-t-transparent border-brand animate-spin h-16 w-16 border-4 mt-3"

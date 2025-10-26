@@ -1,23 +1,24 @@
-import React, { Dispatch, SetStateAction } from "react";
+import React from "react";
 import { Input } from "../ui/input";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useDebouncedCallback } from 'use-debounce';
 
-const Search = ({
-  setSearchInput
-}: {
-  setSearchInput: Dispatch<SetStateAction<string>>
-}) => {
+const Search = () => {
   const path = usePathname();
-  const router = useRouter();
+  const { replace } = useRouter();
+  const searchParams = useSearchParams();
 
-  const handleSearch = (value: string) => {
-    setSearchInput(value);
-  };
+  const handleSearch = useDebouncedCallback((value: string) => {
+    const params = new URLSearchParams(searchParams);
+    if (value) params.set('search', value);
+    else params.delete('search');
+    replace(`${path}?${params.toString()}`);
+  }, 500);
 
   return <div className="search">
     <div className="search-input-wrapper">
       <Input
-        // value={query}
+        defaultValue={searchParams.get('search')?.toString()}
         placeholder="Search..."
         className="search-input"
         onChange={(e) => handleSearch(e.target.value)}

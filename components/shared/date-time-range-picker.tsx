@@ -7,7 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+import { cn, formatDateString } from "@/lib/utils";
 import {
   addMonths,
   endOfDay,
@@ -26,6 +26,8 @@ import { enUS, type Locale } from "date-fns/locale";
 import { CalendarIcon, CheckIcon, ChevronRightIcon } from "lucide-react";
 import * as React from "react";
 import { DateTimeInput } from "./date-time-input";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { dateRangesMode } from "@/constants";
 
 export interface DateTimeRange {
   from: Date | undefined;
@@ -54,6 +56,7 @@ export interface DateTimeRangePickerProps {
   align?: "start" | "center" | "end";
   locale?: Locale;
   className?: string;
+  mode?: dateRangesMode;
 }
 
 const formatDateTime = (
@@ -82,7 +85,12 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
   align = "center",
   locale = enUS,
   className,
+  mode = dateRangesMode.FILTER,
 }) => {
+  const path = usePathname();
+  const searchParams = useSearchParams();
+  const { replace } = useRouter();
+
   const [isOpen, setIsOpen] = React.useState(false);
   const [range, setRange] = React.useState<DateTimeRange>({
     from: getDateAdjustedForTimezone(initialDateFrom),
@@ -232,6 +240,16 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
     setRange((prev) => ({ ...prev, to: date }));
   };
 
+  const handleFilterChange = ({ range }: { range: DateTimeRange }) => {
+    const params = new URLSearchParams(searchParams);
+    if (range.from) params.set('start_date', formatDateString(range.from));
+    else params.delete('start_date');
+    if (range.to) params.set('end_date', formatDateString(range.to));
+    else params.delete('end_date');
+
+    replace(`${path}?${params.toString()}`);
+  }
+
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild className="shad-no-focus h-11 w-full rounded-[8px] border-transparent bg-white !shadow-sm sm:w-[400px]">
@@ -341,7 +359,9 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
           <Button
             onClick={() => {
               setIsOpen(false);
-              onUpdate?.({ range });
+              mode === dateRangesMode.FILTER ?
+                handleFilterChange({ range })
+                : onUpdate?.({ range });
             }}
           >
             Update

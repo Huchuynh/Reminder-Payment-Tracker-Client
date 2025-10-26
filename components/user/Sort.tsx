@@ -8,24 +8,21 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { sortTypes } from "@/constants";
-import { Dispatch, SetStateAction } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-const Sort = ({
-  setSort
-}: {
-  setSort: Dispatch<SetStateAction<{
-    sortBy: string | undefined;
-    sortOrder: 'desc' | 'asc' | undefined;
-  }>>
-}) => {
+const Sort = () => {
+  const path = usePathname();
+  const searchParams = useSearchParams();
+  const { replace } = useRouter();
+
   const handleSort = (value: string) => {
-    const sortBy = value.split("-")[0];
-    const sortOrder = value.split("-")[1] as 'desc' | 'asc' | undefined;
-    setSort({ sortBy, sortOrder });
+    const params = new URLSearchParams(searchParams);
+    params.set("sort", value);
+    replace(`${path}?${params.toString()}`);
   };
 
   return (
-    <Select onValueChange={handleSort} defaultValue={sortTypes[0].value}>
+    <Select onValueChange={handleSort} defaultValue={searchParams.get('sort')?.toString() ?? sortTypes[0].value}>
       <SelectTrigger className="sort-select">
         <SelectValue placeholder={sortTypes[0].value} />
       </SelectTrigger>

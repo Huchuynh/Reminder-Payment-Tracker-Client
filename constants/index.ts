@@ -113,3 +113,8 @@ export const serviceStatus = [
     className: "bg-dark-100 text-dark-800",
   },
 ]
+
+export const enum dateRangesMode {
+  FILTER = "filter",
+  FORM = "form",
+}

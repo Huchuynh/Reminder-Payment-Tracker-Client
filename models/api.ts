@@ -12,7 +12,7 @@ export interface ApiPagination {
     page: number;
     limit: number;
     sort_by?: string;
-    sort_order?: 'asc' | 'desc';
+    sort_order?: string;
 }
 
 export interface SubscriptionsApiPagination extends ApiPagination {

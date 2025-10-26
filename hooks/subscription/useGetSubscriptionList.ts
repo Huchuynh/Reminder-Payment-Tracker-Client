@@ -9,6 +9,8 @@ export function useGetSubscriptionList(params: SubscriptionsApiPagination) {
     try {
         const response = useSWRInfinite(
             (index: number, previousPageData: any) => {
+                if (!params.account_id) return null;
+
                 const page = index + 1;
                 const newQuery = {
                     ...params,
