@@ -2,12 +2,11 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Search from "@/components/user/Search";
-import { useAuth } from "@/hooks/auth/useAuth";
+import { logout } from "@/hooks/auth/useLogout";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 
 const Header = () => {
-  const { logout } = useAuth();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 

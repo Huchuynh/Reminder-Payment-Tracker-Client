@@ -1,11 +1,7 @@
 'use client';
 
-import React, { useEffect } from "react";
+import React from "react";
 import Image from "next/image";
-import Cookies from "js-cookie";
-import { redirect, useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/auth/useAuth";
-import Loading from "@/components/shared/Loading";
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   return (

@@ -1,21 +1,18 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
-import { useSubscription } from '@/hooks/subscription/useSubscription'
 import { SubscriptionsApiPagination } from '@/models/api'
 import { Subscription, SubscriptionStatus } from '@/models/subscription'
-import { useAuth } from '@/hooks/auth/useAuth'
-import Loading from '@/components/shared/Loading'
+import { getCurrentUser } from '@/hooks/auth/useGetCurrentUser'
 import Link from 'next/link'
-import { DateTimeRange, DateTimeRangePicker } from '@/components/shared/date-time-range-picker'
+import { DateTimeRangePicker } from '@/components/shared/date-time-range-picker'
 import Sort from '@/components/user/Sort'
 import SelectStatusComponent from '@/components/user/SelectStatusComponent'
 import Search from '@/components/user/Search'
 import { useInView } from 'react-intersection-observer';
 import Card from '@/components/user/Card'
-import { formatDateString } from '@/lib/utils'
 import { useGetSubscriptionList } from '@/hooks/subscription/useGetSubscriptionList'
 import { dateRangesMode } from '@/constants'
 import { useSearchParams } from 'next/navigation'
@@ -25,7 +22,7 @@ const perPage = 9;
 
 const MyServices = () => {
     const searchParams = useSearchParams();
-    const { currentUser, isLoading: isAuthLoading } = useAuth();
+    const { currentUser, isLoading: isAuthLoading } = getCurrentUser();
 
     const buildQueryObject = () => {
         const params = new URLSearchParams(searchParams);

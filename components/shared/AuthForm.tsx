@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { set, z } from "zod";
+import React, { useState } from "react";
+import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -16,10 +16,10 @@ import {
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
 import Link from "next/link";
-// import { createAccount, signInUser } from "@/lib/actions/user.action";
 import OTPModal from "@/components/shared/OTPModal";
-import { useAuth } from "@/hooks/auth/useAuth";
-import { Account } from "@/models/account";
+import { register } from "@/hooks/auth/useRegister";
+import { login } from "@/hooks/auth/useLogin";
+import { loginGoogle } from "@/hooks/auth/useLoginGoogle";
 import { CredentialResponse, GoogleLogin } from '@react-oauth/google';
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
@@ -36,7 +36,6 @@ const authFormSchema = (type: FormType) => {
 };
 
 const AuthForm = ({ type }: { type: FormType }) => {
-  const { register, login, loginGoogle } = useAuth();
   const router = useRouter();
 
   const [isLoading, setIsLoading] = useState(false);

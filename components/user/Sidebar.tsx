@@ -6,7 +6,7 @@ import Image from "next/image";
 import { avatarPlaceholderUrl, navItems } from "@/constants";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@/hooks/auth/useAuth";
+import { logout } from "@/hooks/auth/useLogout";
 import toast from "react-hot-toast";
 import { Button } from "../ui/button";
 import { Account } from "@/models/account";
@@ -19,7 +19,6 @@ interface Props {
 
 const Sidebar = ({ full_name, email, avatar }: Partial<Account>) => {
   const pathname = usePathname();
-  const { logout } = useAuth();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 

@@ -1,15 +1,13 @@
 'use client';
 
-import React, { useContext, useEffect } from "react";
-import Header from "@/components/user/Header";
+import React from "react";
 import Sidebar from "@/components/user/Sidebar";
 import MobileNavigation from "@/components/user/MobileNavigation";
-import { useAuth } from "@/hooks/auth/useAuth";
-import { useRouter } from "next/navigation";
+import { getCurrentUser } from "@/hooks/auth/useGetCurrentUser";
 import Loading from "@/components/shared/Loading";
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
-  const { currentUser, isLoading } = useAuth();
+  const { currentUser, isLoading } = getCurrentUser();
 
   if (isLoading) {
     return <Loading message="Loading..." size="lg" />;

@@ -17,12 +17,12 @@ import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { toast } from "react-hot-toast";
-import { Service, ServiceRequest } from "@/models/service";
-import { useContext, useState } from "react";
+import { useState } from "react";
 import FileUploader from "../shared/FileUploader";
-import { useService } from "@/hooks/service/useService";
+import { createService } from "@/hooks/service/useCreateService";
+import { updateService } from "@/hooks/service/useUpdateService";
 import { ApiResponse } from "@/models/api";
-import { useAuth } from "@/hooks/auth/useAuth";
+import { getCurrentUser } from "@/hooks/auth/useGetCurrentUser";
 import Loading from "../shared/Loading";
 import { Subscription, SubscriptionStatus } from "@/models/subscription";
 import {
@@ -31,20 +31,14 @@ import {
     TabsList,
     TabsTrigger,
 } from "@/components/ui/tabs"
-import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectLabel,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
+
 import { DateTimeRange, DateTimeRangePicker } from "../shared/date-time-range-picker";
 import { Textarea } from "../ui/textarea";
 import { SelectServiceComponent } from "./SelectServiceComponent";
-import { useSubscription } from "@/hooks/subscription/useSubscription";
 import { formatDateString } from "@/lib/utils";
+import { createSubscription } from "@/hooks/subscription/useCreateSubscription";
+import { updateSubscription } from "@/hooks/subscription/useUpdateSubscription";
+import { servicePlaceholderUrl } from "@/constants";
 
 interface SubscriptionFormProps {
     initialData?: Subscription;
@@ -64,9 +58,7 @@ const subscriptionFormSchema = () => {
 
 const SubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
     const router = useRouter();
-    const { createService, updateService } = useService();
-    const { createSubscription, updateSubscription } = useSubscription();
-    const { currentUser, isLoading: isAuthLoading } = useAuth();
+    const { currentUser, isLoading: isAuthLoading } = getCurrentUser();
     const [range, setRange] = useState<DateTimeRange>({
         from: undefined,
         to: undefined,
@@ -77,15 +69,17 @@ const SubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
-            name: initialData?.service.name || "",
-            provider: initialData?.service.provider || "",
-            icon: initialData?.service.icon || "",
-            start_date: initialData?.start_date || new Date().toISOString().split("T")[0],
-            end_date: initialData?.end_date || new Date().toISOString().split("T")[0],
-            plan: initialData?.plan || "",
-            notes: initialData?.notes || "",
+            name: initialData?.service.name ?? "",
+            provider: initialData?.service.provider ?? "",
+            icon: initialData?.service.icon ?? "",
+            start_date: initialData?.start_date ?? new Date().toISOString().split("T")[0],
+            end_date: initialData?.end_date ?? new Date().toISOString().split("T")[0],
+            plan: initialData?.plan ?? "",
+            notes: initialData?.notes ?? "",
         },
     });
+
+    if(isAuthLoading) return <Loading message="Loading current user..." size="lg" />
 
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
         setIsLoading(true);
@@ -94,16 +88,16 @@ const SubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
             const serviceResponse: ApiResponse<Subscription> = initialData
                 ? await updateService(initialData.id, {
                     name: values.name,
-                    account_id: isAuthLoading ? undefined : currentUser?.id,
+                    account_id: currentUser.id,
                     provider: values.provider,
-                    icon: values.icon || "",
+                    icon: values.icon ?? servicePlaceholderUrl,
                     is_base: false,
                 })
                 : await createService({
                     name: values.name,
-                    account_id: isAuthLoading ? undefined : currentUser?.id,
+                    account_id: currentUser.id,
                     provider: values.provider,
-                    icon: values.icon || "",
+                    icon: values.icon ?? servicePlaceholderUrl,
                     is_base: false,
                 });
 
@@ -114,7 +108,7 @@ const SubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
 
             const subscriptionResponse: ApiResponse<Subscription> = initialData
                 ? await updateSubscription(initialData.id, {
-                    account_id: isAuthLoading ? undefined : currentUser?.id,
+                    account_id: currentUser.id,
                     service_id: serviceId,
                     start_date: values.start_date,
                     end_date: values.end_date,
@@ -123,10 +117,10 @@ const SubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
                     notes: values.notes,
                 })
                 : await createSubscription({
-                    account_id: isAuthLoading ? undefined : currentUser?.id,
+                    account_id: currentUser.id,
                     service_id: serviceId,
-                    start_date: formatDateString(range.from?.toString() || "") || "",
-                    end_date: formatDateString(range.to?.toString() || "") || "",
+                    start_date: formatDateString(range.from ?? new Date()) ?? "",
+                    end_date: formatDateString(range.to ?? new Date()) ?? "",
                     status: SubscriptionStatus.ACTIVE,
                     plan: values.plan,
                     notes: values.notes,

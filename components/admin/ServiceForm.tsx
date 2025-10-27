@@ -17,14 +17,16 @@ import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { toast } from "react-hot-toast";
-import { Service, ServiceRequest } from "@/models/service";
-import { useContext, useState } from "react";
+import { Service } from "@/models/service";
+import { useState } from "react";
 import FileUploader from "../shared/FileUploader";
-import { useService } from "@/hooks/service/useService";
+import { updateService } from "@/hooks/service/useUpdateService";
+import { createService } from "@/hooks/service/useCreateService";
 import { ApiResponse } from "@/models/api";
 import FileUpload from "./FileUpload";
-import { useAuth } from "@/hooks/auth/useAuth";
+import { getCurrentUser } from "@/hooks/auth/useGetCurrentUser";
 import Loading from "../shared/Loading";
+import { servicePlaceholderUrl } from "@/constants";
 
 interface ServiceFormProps {
   initialData?: Service;
@@ -40,8 +42,7 @@ const serviceFormSchema = () => {
 
 const ServiceForm = ({ initialData }: ServiceFormProps) => {
   const router = useRouter();
-  const { createService, updateService } = useService();
-  const { currentUser, isLoading: isAuthLoading } = useAuth();
+  const { currentUser, isLoading: isAuthLoading } = getCurrentUser();
   const [isLoading, setIsLoading] = useState(false);
 
   const formSchema = serviceFormSchema();
@@ -54,6 +55,8 @@ const ServiceForm = ({ initialData }: ServiceFormProps) => {
     },
   });
 
+  if(isAuthLoading) return <Loading message="Loading current user..." size="lg"/>
+
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
 
@@ -62,16 +65,16 @@ const ServiceForm = ({ initialData }: ServiceFormProps) => {
       const response: ApiResponse<Service> = initialData
         ? await updateService(initialData.id, {
           name: values.name,
-          account_id: isAuthLoading ? undefined : currentUser?.id,
+          account_id: currentUser.id,
           provider: values.provider,
-          icon: values.icon || "",
+          icon: values.icon ?? servicePlaceholderUrl,
           is_base: true,
         })
         : await createService({
           name: values.name,
-          account_id: isAuthLoading ? undefined : currentUser?.id,
+          account_id: currentUser.id,
           provider: values.provider,
-          icon: values.icon || "",
+          icon: values.icon ?? servicePlaceholderUrl,
           is_base: true,
         });
 

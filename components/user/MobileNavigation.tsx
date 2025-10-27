@@ -17,7 +17,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import FileUploader from "../shared/FileUploader";
 import { Button } from "../ui/button";
-import { useAuth } from "@/hooks/auth/useAuth";
+import { logout } from "@/hooks/auth/useLogout";
 import toast from "react-hot-toast";
 import { Account } from "@/models/account";
 
@@ -35,7 +35,6 @@ const MobileNavigation = ({
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
-  const { logout } = useAuth();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
