@@ -12,13 +12,14 @@ import {
 } from "../ui/sheet";
 import { usePathname, useRouter } from "next/navigation";
 import { Separator } from "../ui/separator";
-import { navItems } from "@/constants";
+import { avatarPlaceholderUrl, navItems } from "@/constants";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import FileUploader from "../shared/FileUploader";
 import { Button } from "../ui/button";
-import { useAuth } from "@/hooks/auth/useAuth";
+import { logout } from "@/hooks/auth/useLogout";
 import toast from "react-hot-toast";
+import { Account } from "@/models/account";
 
 interface Props {
   full_name: string;
@@ -30,11 +31,10 @@ const MobileNavigation = ({
   full_name,
   avatar,
   email,
-}: Props) => {
+}: Partial<Account>) => {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
-  const { logout } = useAuth();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -74,7 +74,7 @@ const MobileNavigation = ({
             <SheetTitle>
               <div className="header-user">
                 <Image
-                  src={avatar}
+                  src={avatar ?? avatarPlaceholderUrl}
                   alt="User"
                   width={44}
                   height={44}

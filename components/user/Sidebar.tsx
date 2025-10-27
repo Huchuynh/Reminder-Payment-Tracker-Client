@@ -1,11 +1,15 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { avatarPlaceholderUrl, navItems } from "@/constants";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { logout } from "@/hooks/auth/useLogout";
+import toast from "react-hot-toast";
+import { Button } from "../ui/button";
+import { Account } from "@/models/account";
 
 interface Props {
   full_name: string;
@@ -13,8 +17,23 @@ interface Props {
   avatar: string;
 }
 
-const Sidebar = ({ full_name, email, avatar }: Props) => {
+const Sidebar = ({ full_name, email, avatar }: Partial<Account>) => {
   const pathname = usePathname();
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleLogout = async () => {
+    try {
+      setIsLoading(true);
+      await logout();
+      router.push("/sign-in");
+    } catch (error) {
+      toast.error("Failed to log out. Please try again.");
+      console.error("Error logging out:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <aside className="sidebar">
@@ -38,28 +57,34 @@ const Sidebar = ({ full_name, email, avatar }: Props) => {
 
       <nav className="sidebar-nav">
         <ul className="flex flex-1 flex-col gap-6">
-          {navItems.map(({ url, name, icon }) => (
-            <Link key={name} href={url} className="lg:w-full">
-              <li
-                className={cn(
-                  "sidebar-nav-item",
-                  pathname === url && "shad-active"
-                )}
-              >
-                <Image
-                  src={icon}
-                  alt={name}
-                  width={24}
-                  height={24}
+          {navItems.map(({ url, name, icon }) => {
+            const isActive =
+              url === '/'
+                ? pathname === '/'
+                : pathname.startsWith(url);
+            return (
+              <Link key={name} href={url} className="lg:w-full">
+                <li
                   className={cn(
-                    "nav-icon",
-                    pathname === url && "nav-icon-active"
+                    "sidebar-nav-item",
+                    isActive && "shad-active"
                   )}
-                />
-                <p className="hidden lg:block">{name}</p>
-              </li>
-            </Link>
-          ))}
+                >
+                  <Image
+                    src={icon}
+                    alt={name}
+                    width={24}
+                    height={24}
+                    className={cn(
+                      "nav-icon",
+                      isActive && "nav-icon-active"
+                    )}
+                  />
+                  <p className="hidden lg:block">{name}</p>
+                </li>
+              </Link>
+            )
+          })}
         </ul>
       </nav>
 
@@ -73,7 +98,7 @@ const Sidebar = ({ full_name, email, avatar }: Props) => {
 
       <div className="sidebar-user-info">
         <Image
-          src={avatar || avatarPlaceholderUrl}
+          src={avatar ?? avatarPlaceholderUrl}
           alt="Avatar"
           width={44}
           height={44}
@@ -83,6 +108,15 @@ const Sidebar = ({ full_name, email, avatar }: Props) => {
           <p className="subtitle-2 capitalize">{full_name}</p>
           <p className="caption">{email}</p>
         </div>
+        <Button className="sign-out-button" onClick={handleLogout} disabled={isLoading}>
+          <Image
+            src="/assets/icons/logout.svg"
+            alt="logo"
+            width={24}
+            height={24}
+            className="w-6"
+          />
+        </Button>
       </div>
     </aside>
   );

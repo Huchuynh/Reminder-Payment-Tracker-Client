@@ -5,7 +5,6 @@ import Link from 'next/link';
 import React, { useState } from 'react'
 import { Service } from '@/models/service';
 import { DataTable } from '@/components/shared/DataTable';
-import { useService } from '@/hooks/service/useService';
 import { CustomPagination as Pagination } from "@/components/shared/Pagination";
 import { ApiPagination } from '@/models/api';
 import { Input } from '@/components/ui/input';
@@ -18,9 +17,10 @@ import {
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { getServiceColumns } from './columns';
 import toast from 'react-hot-toast';
+import { getAllServices } from '@/hooks/service/useGetServiceList';
+import { deleteService } from '@/hooks/service/useDeleteService';
 
 const Services = () => {
-    const { getAllServices, deleteService } = useService();
     const [query, setQuery] = useState<ApiPagination>({ page: 1, limit: 5, sort_by: 'created_at', sort_order: 'desc', search: '' });
     const { data: servicesData, isLoading, mutate } = getAllServices(query);
 
@@ -44,7 +44,6 @@ const Services = () => {
             sort_order: pendingSortOrder,
             page: 1,
         })
-
     }
 
     const handlePageChange = (page: number) => {

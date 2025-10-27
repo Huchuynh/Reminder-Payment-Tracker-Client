@@ -1,30 +1,18 @@
 'use client';
 
-import React, { ReactNode, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import React, { ReactNode } from "react";
 
 import "@/styles/admin.css";
 import Sidebar from "@/components/admin/Sidebar";
 import Header from "@/components/admin/Header";
-import { useAuth } from "@/hooks/auth/useAuth";
+import { getCurrentUser } from "@/hooks/auth/useGetCurrentUser";
 import Loading from "@/components/shared/Loading";
 
 const Layout = ({ children }: { children: ReactNode }) => {
-    const router = useRouter();
-    const { currentUser, isLoading } = useAuth();
-
-    useEffect(() => {
-        if (!isLoading && !currentUser) {
-            router.push("/sign-in");
-        }
-    }, [isLoading, currentUser, router]);
+    const { currentUser, isLoading } = getCurrentUser();
 
     if (isLoading) {
         return <Loading message="Loading" size="lg" />;
-    }
-
-    if (!currentUser) {
-        return <Loading message="Redirecting..." size="lg" />;
     }
 
     return (

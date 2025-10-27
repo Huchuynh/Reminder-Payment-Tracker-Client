@@ -5,12 +5,11 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import ServiceForm from "@/components/admin/ServiceForm";
 import { useParams } from "next/navigation";
-import { useService } from "@/hooks/service/useService";
+import { getService } from "@/hooks/service/useGetServiceById";
 import Loading from "@/components/shared/Loading";
 
 const ServiceDetailPage = () => {
     const { id } = useParams();
-    const { getService } = useService();
     const { data: serviceData, isLoading } = getService(Number(id));
 
     if (isLoading) {

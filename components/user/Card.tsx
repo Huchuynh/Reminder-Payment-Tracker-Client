@@ -1,41 +1,51 @@
-import { Models } from "node-appwrite";
-import Link from "next/link";
-import Thumbnail from "@/components/Thumbnail";
-import { convertFileSize } from "@/lib/utils";
+import { getSubscriptionStatusColor } from "@/lib/utils";
 import FormattedDateTime from "./FormattedDateTime";
 import ActionDropdown from "./ActionDropdown";
-// import FormattedDateTime from "@/components/FormattedDateTime";
-// import ActionDropdown from "@/components/ActionDropdown";
+import { Subscription } from "@/models/subscription";
+import Image from "next/image";
+import { servicePlaceholderUrl } from "@/constants";
+import { Badge } from "../ui/badge";
 
-const Card = ({ file }: { file: Models.Document }) => {
+const Card = ({ subscription }: { subscription: Subscription }) => {
   return (
-    <Link href={file.url} target="_blank" className="file-card">
+    <div className="file-card">
       <div className="flex justify-between">
-        <Thumbnail
-          type={file.type}
-          extension={file.extension}
-          url={file.url}
-          className="!size-20"
-          imageClassName="!size-11"
+        <Image
+          src={subscription.service.icon ?? servicePlaceholderUrl}
+          alt={subscription.service.name}
+          width={100}
+          height={100}
+          className="size-8 object-contain"
         />
 
         <div className="flex flex-col items-end justify-between">
-          <ActionDropdown file={file} />
-          <p className="body-1">{convertFileSize(file.size)}</p>
+          <ActionDropdown subscription={subscription} />
         </div>
       </div>
 
       <div className="file-card-details">
-        <p className="subtitle-2 line-clamp-1">{file.name}</p>
-        <FormattedDateTime
-          date={file.$createdAt}
-          className="body-2 text-light-100"
-        />
+        <div className="flex justify-between">
+          <p className="subtitle-2 line-clamp-1">{subscription.service.name}</p>
+          <Badge
+            variant="secondary"
+            className={getSubscriptionStatusColor(subscription.status)}
+          >
+            {subscription.status}
+          </Badge>
+        </div>
+
+        <div className='flex flex-row'>
+          <FormattedDateTime date={subscription.start_date} className="body-2 text-light-100" />
+          <span className='mx-2'>-</span>
+          <FormattedDateTime date={subscription.end_date} className="body-2 text-light-100" />
+        </div>
+
+
         <p className="caption line-clamp-1 text-light-200">
-          By: {file.owner.fullName}
+          Provider: {subscription.service.provider}
         </p>
       </div>
-    </Link>
+    </div>
   );
 };
 export default Card;

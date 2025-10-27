@@ -1,3 +1,5 @@
+import { serviceStatus } from "@/constants";
+import { SubscriptionStatus } from "@/models/subscription";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -109,6 +111,10 @@ export const formatDateTime = (isoString: string | null | undefined) => {
 
   return `${time}, ${day} ${month}`;
 };
+
+export function formatDateString(date: Date) {
+  return date.toLocaleString("sv-SE").replace("T", " ");
+}
 
 export const getFileIcon = (
   extension: string | undefined,
@@ -234,3 +240,16 @@ export const getFileTypesParams = (type: string) => {
       return ["document"];
   }
 };
+
+export const getSubscriptionStatusColor = (status: string) => {
+  switch (status) {
+    case SubscriptionStatus.ACTIVE:
+      return serviceStatus[0].className;
+    case SubscriptionStatus.EXPIRED:
+      return serviceStatus[1].className;
+    case SubscriptionStatus.CANCELED:
+      return serviceStatus[2].className;
+    default:
+      return serviceStatus[3].className;
+  }
+}

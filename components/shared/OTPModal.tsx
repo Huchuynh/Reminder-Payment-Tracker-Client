@@ -19,7 +19,8 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/auth/useAuth";
+import { verifyOTP } from "@/hooks/auth/useVerifyOTP";
+import { resendOTP } from "@/hooks/auth/useResendOTP";
 import toast from "react-hot-toast";
 import { USER_ROLE } from "@/constants";
 
@@ -32,8 +33,6 @@ const OtpModal = ({
   const [isOpen, setIsOpen] = useState(true);
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-
-  const { verifyOTP, resendOTP } = useAuth();
 
   const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();

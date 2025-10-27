@@ -28,7 +28,7 @@ export const navItems = [
 
 export const actionsDropdownItems = [
   {
-    label: "Rename",
+    label: "Edit",
     icon: "/assets/icons/edit.svg",
     value: "rename",
   },
@@ -36,16 +36,6 @@ export const actionsDropdownItems = [
     label: "Details",
     icon: "/assets/icons/info.svg",
     value: "details",
-  },
-  {
-    label: "Share",
-    icon: "/assets/icons/share.svg",
-    value: "share",
-  },
-  {
-    label: "Download",
-    icon: "/assets/icons/download.svg",
-    value: "download",
   },
   {
     label: "Delete",
@@ -56,33 +46,19 @@ export const actionsDropdownItems = [
 
 export const sortTypes = [
   {
-    label: "Date created (newest)",
-    value: "$createdAt-desc",
+    label: "Newest",
+    value: "created_at-desc",
   },
   {
-    label: "Created Date (oldest)",
-    value: "$createdAt-asc",
-  },
-  {
-    label: "Name (A-Z)",
-    value: "name-asc",
-  },
-  {
-    label: "Name (Z-A)",
-    value: "name-desc",
-  },
-  {
-    label: "Size (Highest)",
-    value: "size-desc",
-  },
-  {
-    label: "Size (Lowest)",
-    value: "size-asc",
+    label: "Oldest",
+    value: "created_at-asc",
   },
 ];
 
 export const avatarPlaceholderUrl =
   "https://img.freepik.com/free-psd/3d-illustration-person-with-sunglasses_23-2149436188.jpg";
+
+export const servicePlaceholderUrl = "/assets/icons/admin/service.svg";
 
 export const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
@@ -118,3 +94,37 @@ export const USER_ROLE = {
   ADMIN: "admin",
   USER: "user",
 };
+
+export const serviceStatus = [
+  {
+    value: 'active',
+    className: "bg-green-100 text-green-800",
+  },
+  {
+    value: 'expired',
+    className: "bg-red text-red-800",
+  },
+  {
+    value: 'canceled',
+    className: "bg-light-100 text-light-800",
+  },
+  {
+    value: 'expiring',
+    className: "bg-dark-100 text-dark-800",
+  },
+]
+
+export const enum dateRangesMode {
+  FILTER = "filter",
+  FORM = "form",
+}
+
+export const PRESETS: Preset[] = [
+  { name: "last7", label: "Last 7 days" },
+  { name: "last14", label: "Last 14 days" },
+  { name: "last30", label: "Last 30 days" },
+  { name: "thisWeek", label: "This Week" },
+  { name: "lastWeek", label: "Last Week" },
+  { name: "thisMonth", label: "This Month" },
+  { name: "lastMonth", label: "Last Month" },
+];

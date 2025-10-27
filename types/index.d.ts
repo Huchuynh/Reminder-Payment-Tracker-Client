@@ -91,3 +91,23 @@ declare interface Error {
   status: number;
   message: string;
 }
+
+declare interface DateTimeRange {
+  from: Date | undefined;
+  to: Date | undefined;
+}
+
+declare interface Preset {
+  name: string;
+  label: string;
+}
+
+declare interface DateTimeRangePickerProps {
+  onUpdate?: (values: { range: DateTimeRange }) => void;
+  initialDateFrom?: Date | string;
+  initialDateTo?: Date | string;
+  align?: "start" | "center" | "end";
+  locale?: Locale;
+  className?: string;
+  mode?: dateRangesMode;
+}

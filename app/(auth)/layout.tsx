@@ -1,26 +1,9 @@
 'use client';
 
-import React, { useEffect } from "react";
+import React from "react";
 import Image from "next/image";
-import Cookies from "js-cookie";
-import { redirect, useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/auth/useAuth";
-import Loading from "@/components/shared/Loading";
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
-  const router = useRouter();
-  const { currentUser, isLoading } = useAuth();
-
-  useEffect(() => {
-    if (!isLoading && currentUser) {
-      if (currentUser.role === "admin") router.replace("/admin");
-      else router.replace("/");
-    }
-  }, [isLoading, currentUser, router]);
-
-  if (isLoading) return <Loading message="Loading..." size="lg" />;
-
-  if (currentUser) return <Loading message="Redirecting..." size="lg" />;
   return (
     <div className="flex min-h-screen">
       <section className="hidden w-1/2 items-center justify-center bg-brand p-10 lg:flex xl:w-2/5">
