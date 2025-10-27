@@ -28,36 +28,7 @@ import * as React from "react";
 import { DateTimeInput } from "./date-time-input";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { dateRangesMode } from "@/constants";
-
-export interface DateTimeRange {
-  from: Date | undefined;
-  to: Date | undefined;
-}
-
-interface Preset {
-  name: string;
-  label: string;
-}
-
-const PRESETS: Preset[] = [
-  { name: "last7", label: "Last 7 days" },
-  { name: "last14", label: "Last 14 days" },
-  { name: "last30", label: "Last 30 days" },
-  { name: "thisWeek", label: "This Week" },
-  { name: "lastWeek", label: "Last Week" },
-  { name: "thisMonth", label: "This Month" },
-  { name: "lastMonth", label: "Last Month" },
-];
-
-export interface DateTimeRangePickerProps {
-  onUpdate?: (values: { range: DateTimeRange }) => void;
-  initialDateFrom?: Date | string;
-  initialDateTo?: Date | string;
-  align?: "start" | "center" | "end";
-  locale?: Locale;
-  className?: string;
-  mode?: dateRangesMode;
-}
+import { DateTimeRange, DateTimeRangePickerProps, PRESETS } from "@/types";
 
 const formatDateTime = (
   date: Date | undefined,
