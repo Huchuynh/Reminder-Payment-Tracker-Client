@@ -27,8 +27,7 @@ import { CalendarIcon, CheckIcon, ChevronRightIcon } from "lucide-react";
 import * as React from "react";
 import { DateTimeInput } from "./date-time-input";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { dateRangesMode } from "@/constants";
-import { DateTimeRange, DateTimeRangePickerProps, PRESETS } from "@/types";
+import { dateRangesMode, PRESETS } from "@/constants";
 
 const formatDateTime = (
   date: Date | undefined,
