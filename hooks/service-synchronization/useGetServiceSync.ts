@@ -3,11 +3,11 @@ import { ServiceApi } from "@/models/service-api";
 import toast from "react-hot-toast";
 import useSWR from "swr";
 
-export function getServiceSynchronization(serviceApi: ServiceApi, customer_id: string) {
+export function getServiceSynchronization(base_url: string, customer_id: string, enable: boolean = true) {
     try {
         const response = useSWR(
-            ['GET_SERVICE_SYNC', customer_id],
-            async () => await serviceSyncApi.getServiceSynchronization(serviceApi, customer_id),
+            enable ? ['GET_SERVICE_SYNC', customer_id] : null,
+            async () => await serviceSyncApi.getServiceSynchronization(base_url, customer_id),
             { revalidateOnFocus: false }
         );
         return response;

@@ -31,9 +31,11 @@ import { formatDateString } from "@/lib/utils";
 import { createSubscription } from "@/hooks/subscription/useCreateSubscription";
 import { updateSubscription } from "@/hooks/subscription/useUpdateSubscription";
 import { servicePlaceholderUrl } from "@/constants";
+import { Account } from "@/models/account";
 
 interface SubscriptionFormProps {
     initialData?: Subscription;
+    currentUser: Account;
 }
 
 const subscriptionFormSchema = () => {
@@ -48,9 +50,8 @@ const subscriptionFormSchema = () => {
     })
 };
 
-const CustomSubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
+const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormProps) => {
     const router = useRouter();
-    const { currentUser, isLoading: isAuthLoading } = getCurrentUser();
 
     const [range, setRange] = useState<DateTimeRange>({
         from: undefined,
@@ -71,8 +72,6 @@ const CustomSubscriptionForm = ({ initialData }: SubscriptionFormProps) => {
             notes: initialData?.notes ?? "",
         },
     });
-
-    if (isAuthLoading) return <Loading message="Loading current user..." size="lg" />
 
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
         setIsLoading(true);

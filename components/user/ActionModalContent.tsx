@@ -42,3 +42,36 @@ export const SubscriptionDetails = ({ subscription }: { subscription: Subscripti
     </>
   );
 };
+
+export const TemplateServiceDetails = ({ serviceDetail }: { serviceDetail: any }) => {
+  return (
+    <>
+      <div className="file-details-thumbnail">
+        <Image
+          src={serviceDetail.icon ?? servicePlaceholderUrl}
+          alt={serviceDetail.service_name}
+          width={100}
+          height={100}
+          className="size-8 object-contain"
+        />
+        <div className="flex flex-col">
+          <p className="subtitle-2 mb-1">{serviceDetail.service_name}</p>
+          <p className="caption line-clamp-1 text-light-200">
+            Provider: {serviceDetail.provider}
+          </p>
+        </div>
+      </div>
+      <div className="space-y-4 px-2 pt-2">
+        <DetailRow label="Customer ID:" value={serviceDetail.customer_id} />
+        <DetailRow label="Customer name:" value={serviceDetail.customer_name} />
+        <DetailRow label="Start date:" value={serviceDetail.start_date} />
+        <DetailRow label="End date:" value={serviceDetail.end_date} />
+        <DetailRow label="Status:" value={serviceDetail.status} />
+        <DetailRow label="Plan:" value={serviceDetail.plan} />
+        <DetailRow label="Notes:" value={serviceDetail.notes} />
+      </div>
+    </>
+  );
+};
+
+

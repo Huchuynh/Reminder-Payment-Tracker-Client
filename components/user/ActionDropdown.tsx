@@ -22,6 +22,7 @@ import { Button } from "../ui/button";
 import { usePathname, useRouter } from "next/navigation";
 import { SubscriptionDetails } from "./ActionModalContent";
 import { Subscription } from "@/models/subscription";
+import { deleteService } from "@/hooks/service/useDeleteService";
 
 const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
   const path = usePathname();
@@ -42,21 +43,21 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
   const handleAction = async () => {
     if (!action) return;
     setIsLoading(true);
-    let success = false;
 
     const actions = {
-      // rename: () =>
-      //   renameFile({ fileId: file.$id, name, extension: file.extension, path }),
-
-      // share: () => updateFileUsers({ fileId: file.$id, emails, path }),
-      delete: () => { }
-      // deleteFile({ fileId: file.$id, bucketFileId: file.bucketFileId, path }),
+      delete: () => deleteService(subscription.id),
     };
 
-    // success = await actions[action.value as keyof typeof actions]();
-    // if (success) closeAllModels();
+    try {
+      // const response = await actions[action.value as keyof typeof actions]();
+      // console.log("Action response:", response);
 
-    setIsLoading(false);
+      closeAllModels();
+    } catch (error) {
+      console.error("Action failed:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
 
@@ -72,7 +73,7 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
           </DialogTitle>
           {value === "delete" && (
             <p className="delete-confirmation">
-              Are you sure you want to delete{" "}
+              Are you sure you want to delete service{" "}
               <span className="delete-file-name">{subscription.service.name}</span>?
             </p>
           )}
