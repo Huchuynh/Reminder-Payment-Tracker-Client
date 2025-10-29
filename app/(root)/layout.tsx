@@ -1,13 +1,21 @@
 'use client';
 
-import React from "react";
+import React, { useEffect } from "react";
 import Sidebar from "@/components/user/Sidebar";
 import MobileNavigation from "@/components/user/MobileNavigation";
 import { getCurrentUser } from "@/hooks/auth/useGetCurrentUser";
 import Loading from "@/components/shared/Loading";
+import { onMessageListener } from "@/lib/actions/firebase";
+import toast from "react-hot-toast";
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   const { currentUser, isLoading } = getCurrentUser();
+
+  useEffect(() => {
+    onMessageListener().then((data: any) => {
+      toast.success(data.notification?.title || "New Notification");
+    })
+  })
 
   if (isLoading) {
     return <Loading message="Loading..." size="lg" />;

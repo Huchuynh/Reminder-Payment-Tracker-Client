@@ -23,6 +23,7 @@ import { verifyOTP } from "@/hooks/auth/useVerifyOTP";
 import { resendOTP } from "@/hooks/auth/useResendOTP";
 import toast from "react-hot-toast";
 import { USER_ROLE } from "@/constants";
+import { getToken, messaging } from "@/lib/actions/firebase";
 
 const OtpModal = ({
   email,
@@ -34,12 +35,35 @@ const OtpModal = ({
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  const getFcmToken = async () => {
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") return;
+
+      const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+      if (!registration) return;
+
+      const fcmToken = await getToken(messaging, {
+        vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
+        serviceWorkerRegistration: registration,
+      });
+
+      return fcmToken;
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to get FCM token.");
+    }
+  }
+
   const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      const response = await verifyOTP({ email: email, otp: password });
+      const fcmToken = await getFcmToken();
+      if (!fcmToken) return;
+
+      const response = await verifyOTP({ email: email, otp: password, fcm_token: fcmToken });
 
       if (response.data.account.role === USER_ROLE.USER) {
         router.push("/");
