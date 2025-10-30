@@ -22,11 +22,12 @@ import { createSubscription } from "@/hooks/subscription/useCreateSubscription";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { getBaseServices } from "@/hooks/service/useGetBaseServices";
 import { Service } from "@/models/service";
-import { getServiceSynchronization } from "@/hooks/service-synchronization/useGetServiceSync";
 import { TemplateServiceDetails } from "./ActionModalContent";
 import { Account } from "@/models/account";
 import { useRouter } from "next/navigation";
 import { Skeleton } from "../ui/skeleton";
+import { thirdPartyServiceApi } from "@/api/third-party-service";
+import { formatDateString } from "@/lib/utils";
 
 interface TemplateSubscriptionFormProps {
     currentUser: Account;
@@ -43,12 +44,11 @@ const TemplateSubscriptionForm = ({ currentUser }: TemplateSubscriptionFormProps
 
     const { data: baseServices, isLoading: isGetBaseServicesLoading } = getBaseServices();
 
-    const [isLoading, setIsLoading] = useState(false);
-    const [selectedService, setSelectedService] = useState<Service>();
+    const [isSubmitLoading, setSubmitIsLoading] = useState(false);
+    const [isCreateLoading, setCreateLoading] = useState(false);
+    const [selectedService, setSelectedService] = useState<Service>(baseServices?.data[0] ?? null);
 
-    const [baseUrl, setBaseUrl] = useState<string>("");
-    const [customerId, setCustomerId] = useState<string>("");
-    const { data: serviceDetail, isLoading: isServiceDetailLoading } = getServiceSynchronization(baseUrl, customerId, !!baseUrl && !!customerId);
+    const [thirdPartySubscription, setThirdPartySubscription] = useState<any>();
 
     const formSchema = templateSubscriptionFormSchema();
     const form = useForm<z.infer<typeof formSchema>>({
@@ -65,18 +65,16 @@ const TemplateSubscriptionForm = ({ currentUser }: TemplateSubscriptionFormProps
     }, [baseServices, isGetBaseServicesLoading]);
 
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
+        setSubmitIsLoading(true);
         try {
-            const baseUrl = selectedService?.service_apis?.[0]?.base_url;
-            if (!baseUrl) {
-                toast.error("No service selected or service has no base URL.");
-                return;
-            }
-
-            setBaseUrl(baseUrl);
-            setCustomerId(values.customer_id);
+            const response = await thirdPartyServiceApi.getThirdPartyServices(selectedService, values.customer_id);
+            setThirdPartySubscription(response);
+            toast.success("Service fetched successfully!");
         } catch (error: any) {
             toast.error(error?.message || "Failed to create service. Please try again.");
             console.log("Failed to create service:", error);
+        } finally {
+            setSubmitIsLoading(false);
         }
     };
 
@@ -85,16 +83,16 @@ const TemplateSubscriptionForm = ({ currentUser }: TemplateSubscriptionFormProps
     }
 
     const handleCreate = async () => {
-        setIsLoading(true);
+        setCreateLoading(true);
         try {
             await createSubscription({
                 account_id: currentUser.id,
                 service_id: selectedService?.id ?? 0,
-                start_date: serviceDetail.data.start_date ?? new Date().toISOString(),
-                end_date: serviceDetail.data.end_date ?? new Date().toISOString(),
-                status: serviceDetail.data.status ?? "active",
-                plan: serviceDetail.data.plan ?? "",
-                notes: serviceDetail.data.notes ?? "",
+                start_date: formatDateString(thirdPartySubscription.start_date ?? new Date().toISOString()),
+                end_date: formatDateString(thirdPartySubscription.end_date ?? new Date().toISOString()),
+                status: thirdPartySubscription.status ?? "active",
+                plan: thirdPartySubscription.plan ?? "",
+                notes: "",
             })
             toast.success("Service created successfully!");
             router.refresh();
@@ -103,7 +101,7 @@ const TemplateSubscriptionForm = ({ currentUser }: TemplateSubscriptionFormProps
             toast.error(error?.message || "Failed to create service. Please try again.");
             console.log("Failed to create service:", error);
         } finally {
-            setIsLoading(false);
+            setCreateLoading(false);
         }
     }
 
@@ -152,7 +150,7 @@ const TemplateSubscriptionForm = ({ currentUser }: TemplateSubscriptionFormProps
                             )}
                         />
 
-                        <Button className='search-button my-auto' type="submit" disabled={isServiceDetailLoading}>
+                        <Button className='search-button my-auto' type="submit" disabled={isSubmitLoading}>
                             <Image
                                 src="/assets/icons/search.svg"
                                 alt="Search"
@@ -163,24 +161,24 @@ const TemplateSubscriptionForm = ({ currentUser }: TemplateSubscriptionFormProps
                     </div>
                 </div>
 
-                {isServiceDetailLoading && !serviceDetail &&
-                    <Skeleton className="rounded-xl h-[125px] w-[250px]" />
-                }
+                {isSubmitLoading && (
+                    <Skeleton className="rounded-xl h-full w-full" />
+                )}
 
-                {serviceDetail &&
+                {thirdPartySubscription &&
                     <div className="rounded-xl bg-white border border-light-300 p-5 shadow-drop-1 mb-5">
-                        <TemplateServiceDetails serviceDetail={serviceDetail.data} />
+                        <TemplateServiceDetails service={selectedService!} subscription={thirdPartySubscription} />
                     </div>
                 }
 
                 <div className="flex justify-center w-full">
                     <Button
-                        disabled={!serviceDetail || isLoading}
+                        disabled={!thirdPartySubscription || isCreateLoading}
                         onClick={handleCreate}
                         className="form-submit-button w-1/5"
                     >
                         Create
-                        {isLoading && (
+                        {isCreateLoading && (
                             <Image
                                 src="/assets/icons/loader.svg"
                                 alt="loader"

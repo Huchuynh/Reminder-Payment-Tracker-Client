@@ -119,6 +119,19 @@ export const enum dateRangesMode {
   FORM = "form",
 }
 
+export const enum HTTP_METHODS {
+  GET = "GET",
+  POST = "POST",
+  PUT = "PUT",
+  DELETE = "DELETE",
+  PATCH = "PATCH",
+}
+
+export const enum ServiceProviderTypeId {
+  YOUTUBE = 9,
+  NETFLIX = 10,
+}
+
 export const PRESETS: Preset[] = [
   { name: "last7", label: "Last 7 days" },
   { name: "last14", label: "Last 14 days" },
