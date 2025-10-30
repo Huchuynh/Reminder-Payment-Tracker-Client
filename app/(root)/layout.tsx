@@ -13,6 +13,8 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     onMessageListener().then((data: any) => {
+      console.log("Receive notification: ", data);
+
       toast.success(data.notification?.title || "New Notification");
     })
   })

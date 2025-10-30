@@ -61,9 +61,8 @@ const OtpModal = ({
 
     try {
       const fcmToken = await getFcmToken();
-      if (!fcmToken) return;
 
-      const response = await verifyOTP({ email: email, otp: password, fcm_token: fcmToken });
+      const response = await verifyOTP({ email: email, otp: password, fcm_token: fcmToken ?? "" });
 
       if (response.data.account.role === USER_ROLE.USER) {
         router.push("/");
