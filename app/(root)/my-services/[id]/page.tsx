@@ -1,6 +1,6 @@
 'use client';
 
-import SubscriptionForm from '@/components/user/SubscriptionForm'
+import SubscriptionForm from '@/components/user/CustomSubscriptionForm'
 import React from 'react'
 
 const UpdateMyService = () => {

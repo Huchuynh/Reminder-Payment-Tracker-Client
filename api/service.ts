@@ -42,6 +42,15 @@ export const serviceApi = {
         }
     },
 
+    async getBaseServices() {
+        try {
+            const response = await axiosInstance.get(`${prefix}/filter/base`);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
     async deleteService(id: number) {
         try {
             const response = await axiosInstance.delete(`${prefix}/${id}`);
