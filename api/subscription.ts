@@ -22,6 +22,24 @@ export const subscriptionApi = {
         }
     },
 
+    async renewSubscription(id: number, renewalDate: string) {
+        try {
+            const response = await axiosInstance.post(`${prefix}/${id}/renew`, { "end_date": renewalDate });
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
+    async unsubscribe(id: number) {
+        try {
+            const response = await axiosInstance.post(`${prefix}/${id}/unsubscribe`);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
     async getSubscription(id: number) {
         try {
             const response = await axiosInstance.get(`${prefix}/${id}`);

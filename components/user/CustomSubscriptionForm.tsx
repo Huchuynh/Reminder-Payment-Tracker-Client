@@ -24,7 +24,7 @@ import { updateService } from "@/hooks/service/useUpdateService";
 import { ApiResponse } from "@/models/api";
 import { getCurrentUser } from "@/hooks/auth/useGetCurrentUser";
 import Loading from "../shared/Loading";
-import { Subscription, SubscriptionStatus } from "@/models/subscription";
+import { ReminderChannel, Subscription, SubscriptionStatus } from "@/models/subscription";
 import { DateTimeRangePicker } from "../shared/date-time-range-picker";
 import { Textarea } from "../ui/textarea";
 import { formatDateString } from "@/lib/utils";
@@ -32,6 +32,7 @@ import { createSubscription } from "@/hooks/subscription/useCreateSubscription";
 import { updateSubscription } from "@/hooks/subscription/useUpdateSubscription";
 import { servicePlaceholderUrl } from "@/constants";
 import { Account } from "@/models/account";
+import ReminderSettingsForm from "./ReminderSettingsForm";
 
 interface SubscriptionFormProps {
     initialData?: Subscription;
@@ -47,6 +48,9 @@ const subscriptionFormSchema = () => {
         end_date: z.string(),
         plan: z.string().min(2).max(255),
         notes: z.string().optional(),
+        reminder_frequency: z.number().min(1).optional(),
+        alert_threshold: z.array(z.number()).optional(),
+        reminder_channels: z.array(z.nativeEnum(ReminderChannel)).optional(),
     })
 };
 
@@ -191,7 +195,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                             )}
                         />
                     </div>
-                    <div className="flex gap-3">
+                    <div className="flex gap-5">
                         <FormField
                             control={form.control}
                             name="name"
@@ -251,6 +255,8 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                             </FormItem>
                         )}
                     />
+
+                    <ReminderSettingsForm control={form.control} />
 
                     <div className="flex justify-center w-full">
                         <Button

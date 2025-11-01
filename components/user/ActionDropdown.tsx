@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -17,12 +18,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Image from "next/image";
-import { actionsDropdownItems } from "@/constants";
+import { actionsDropdownItems, DropdownAction } from "@/constants";
 import { Button } from "../ui/button";
 import { usePathname, useRouter } from "next/navigation";
 import { SubscriptionDetails } from "./ActionModalContent";
-import { Subscription } from "@/models/subscription";
+import { Subscription, SubscriptionStatus } from "@/models/subscription";
 import { deleteService } from "@/hooks/service/useDeleteService";
+import { DateTimePicker } from "./DateTimePicker";
+import { Label } from "../ui/label";
+import { renewSubscription } from "@/hooks/subscription/useRenewSubscription";
+import { unsubscribe } from "@/hooks/subscription/useUnsubscribe";
+import { formatDateString } from "@/lib/utils";
+import toast from "react-hot-toast";
 
 const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
   const path = usePathname();
@@ -32,7 +39,8 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [action, setAction] = useState<ActionType | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [emails, setEmails] = useState<string[]>([]);
+
+  const [renewalDate, setRenewalDate] = useState<Date>(new Date());
 
   const closeAllModels = () => {
     setIsModalOpen(false);
@@ -45,16 +53,19 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
     setIsLoading(true);
 
     const actions = {
-      delete: () => deleteService(subscription.id),
+      renew: () => renewSubscription(subscription.id, formatDateString(renewalDate)),
+      unsubscribe: () => unsubscribe(subscription.id)
+      // delete: () => deleteService(subscription.id),
     };
 
     try {
-      // const response = await actions[action.value as keyof typeof actions]();
-      // console.log("Action response:", response);
+      const response = await actions[action.value as keyof typeof actions]();
 
+      toast.success(response.message)
       closeAllModels();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Action failed:", error);
+      toast.error(error?.message || 'Failed to renew service. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -71,20 +82,27 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
           <DialogTitle className="text-center text-light-100">
             {label}
           </DialogTitle>
-          {value === "delete" && (
-            <p className="delete-confirmation">
-              Are you sure you want to delete service{" "}
-              <span className="delete-file-name">{subscription.service.name}</span>?
-            </p>
+
+          {value === DropdownAction.RENEW && (
+            <div className="flex flex-col gap-4">
+              <Label>Renewal Date</Label>
+              <DateTimePicker date={renewalDate} onPickerChange={setRenewalDate} />
+            </div>
           )}
-          {value === "details" && <SubscriptionDetails subscription={subscription} />}
+          {value === DropdownAction.UNSUBSCRIBE && (
+            <DialogDescription className="delete-confirmation">
+              Are you sure you want to unsubscribe from service{" "}
+              <span className="delete-file-name">{subscription.service.name}</span>?
+            </DialogDescription>
+          )}
+          {value === DropdownAction.DETAILS && <SubscriptionDetails subscription={subscription} />}
         </DialogHeader>
-        {value === "delete" && (
+        {[DropdownAction.UNSUBSCRIBE, DropdownAction.RENEW].includes(value as DropdownAction) && (
           <DialogFooter className="flex flex-col gap-3 md:flex-row">
-            <Button onClick={closeAllModels} className="modal-cancel-button">
+            <Button onClick={closeAllModels} className="modal-cancel-button" disabled={isLoading}>
               Cancel
             </Button>
-            <Button onClick={handleAction} className="modal-submit-button">
+            <Button onClick={handleAction} disabled={isLoading} className="modal-submit-button">
               <p className="capitalize">{value}</p>
               {isLoading && (
                 <Image
@@ -117,14 +135,19 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
             {subscription.service.name}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {actionsDropdownItems.map((actionItem) => (
-            <DropdownMenuItem
+          {actionsDropdownItems.map((actionItem) => {
+            const disabled =
+              subscription.status === SubscriptionStatus.CANCELED &&
+              actionItem.value !== DropdownAction.DETAILS;
+
+            return <DropdownMenuItem
               key={actionItem.value}
               className="shad-dropdown-item"
+              disabled={disabled}
               onClick={() => {
                 setAction(actionItem);
 
-                if (["delete", "details"].includes(actionItem.value)) {
+                if ([DropdownAction.UNSUBSCRIBE, DropdownAction.RENEW, DropdownAction.DETAILS].includes(actionItem.value as DropdownAction)) {
                   setIsModalOpen(true);
                 } else {
                   router.push(`${path}/${subscription.id}`);
@@ -144,7 +167,7 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
               </div>
 
             </DropdownMenuItem>
-          ))}
+          })}
         </DropdownMenuContent>
       </DropdownMenu>
 

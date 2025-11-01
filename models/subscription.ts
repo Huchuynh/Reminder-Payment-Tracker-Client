@@ -5,6 +5,13 @@ export enum SubscriptionStatus {
     EXPIRING = 'expiring',
     EXPIRED = 'expired',
     CANCELED = 'canceled',
+    OVERDUE = 'overdue',
+}
+
+export enum ReminderChannel {
+    EMAIL = 'email',
+    IN_APP = 'in_app',
+    PUSH = 'push',
 }
 
 export interface SubscriptionBase {
@@ -14,12 +21,16 @@ export interface SubscriptionBase {
     plan: string;
     status: SubscriptionStatus;
     notes?: string;
+    reminder_frequency?: number;
+    alert_threshold?: number[];
+    reminder_channels?: ReminderChannel[];
 }
 export interface Subscription extends SubscriptionBase {
     id: number;
     service: Service;
     created_at: string;
     updated_at: string;
+    last_reminder_at?: string;
 }
 
 export interface SubscriptionRequest extends SubscriptionBase {

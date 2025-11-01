@@ -26,21 +26,33 @@ export const navItems = [
   },
 ];
 
+export const enum DropdownAction {
+  EDIT = "edit",
+  DETAILS = "details",
+  RENEW = "renew",
+  UNSUBSCRIBE = "unsubscribe",
+}
+
 export const actionsDropdownItems = [
   {
     label: "Edit",
     icon: "/assets/icons/edit.svg",
-    value: "rename",
+    value: DropdownAction.EDIT,
   },
   {
     label: "Details",
     icon: "/assets/icons/info.svg",
-    value: "details",
+    value: DropdownAction.DETAILS,
   },
   {
-    label: "Delete",
+    label: "Renew",
+    icon: "/assets/icons/share.svg",
+    value: DropdownAction.RENEW,
+  },
+  {
+    label: "Unsubscribe",
     icon: "/assets/icons/delete.svg",
-    value: "delete",
+    value: DropdownAction.UNSUBSCRIBE,
   },
 ];
 
@@ -140,4 +152,10 @@ export const PRESETS: Preset[] = [
   { name: "lastWeek", label: "Last Week" },
   { name: "thisMonth", label: "This Month" },
   { name: "lastMonth", label: "Last Month" },
+];
+
+export const reminder_channels = [
+  { label: "Email", value: "email" },
+  { label: "In-App", value: "in_app" },
+  { label: "Push Notification", value: "push" },
 ];
