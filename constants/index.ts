@@ -20,9 +20,9 @@ export const navItems = [
   //   url: "/media",
   // },
   {
-    name: "Settings",
+    name: "Notifications",
     icon: "/assets/icons/others.svg",
-    url: "/setttings",
+    url: "/notifications",
   },
 ];
 
