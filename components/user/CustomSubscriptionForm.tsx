@@ -30,9 +30,13 @@ import { Textarea } from "../ui/textarea";
 import { formatDateString } from "@/lib/utils";
 import { createSubscription } from "@/hooks/subscription/useCreateSubscription";
 import { updateSubscription } from "@/hooks/subscription/useUpdateSubscription";
-import { servicePlaceholderUrl } from "@/constants";
+import { dateRangesMode, servicePlaceholderUrl } from "@/constants";
 import { Account } from "@/models/account";
 import ReminderSettingsForm from "./ReminderSettingsForm";
+import { deleteService } from "@/hooks/service/useDeleteService";
+import FormattedDateTime from "./FormattedDateTime";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
+import { Label } from "../ui/label";
 
 interface SubscriptionFormProps {
     initialData?: Subscription;
@@ -49,7 +53,7 @@ const subscriptionFormSchema = () => {
         plan: z.string().min(2).max(255),
         notes: z.string().optional(),
         reminder_frequency: z.number().min(1).optional(),
-        alert_threshold: z.array(z.number()).optional(),
+        alert_thresholds: z.array(z.number()).optional(),
         reminder_channels: z.array(z.nativeEnum(ReminderChannel)).optional(),
     })
 };
@@ -63,6 +67,8 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
     });
     const [isLoading, setIsLoading] = useState(false);
 
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
     const formSchema = subscriptionFormSchema();
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -74,6 +80,9 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
             end_date: initialData?.end_date ?? new Date().toISOString().split("T")[0],
             plan: initialData?.plan ?? "",
             notes: initialData?.notes ?? "",
+            reminder_frequency: initialData?.reminder_frequency ?? 24,
+            alert_thresholds: initialData?.alert_thresholds ?? [7, 3, 1],
+            reminder_channels: initialData?.reminder_channels ?? [],
         },
     });
 
@@ -82,7 +91,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
 
         try {
             const serviceResponse: ApiResponse<Subscription> = initialData
-                ? await updateService(initialData.id, {
+                ? await updateService(initialData.service.id, {
                     name: values.name,
                     account_id: currentUser.id,
                     provider: values.provider,
@@ -102,29 +111,39 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                 throw new Error("Failed to obtain service id from service response.");
             }
 
-            const subscriptionResponse: ApiResponse<Subscription> = initialData
-                ? await updateSubscription(initialData.id, {
-                    account_id: currentUser.id,
-                    service_id: serviceId,
-                    start_date: values.start_date,
-                    end_date: values.end_date,
-                    status: initialData.status,
-                    plan: values.plan,
-                    notes: values.notes,
-                })
-                : await createSubscription({
-                    account_id: currentUser.id,
-                    service_id: serviceId,
-                    start_date: formatDateString(range.from ?? new Date()) ?? "",
-                    end_date: formatDateString(range.to ?? new Date()) ?? "",
-                    status: SubscriptionStatus.ACTIVE,
-                    plan: values.plan,
-                    notes: values.notes,
-                });
-
-            toast.success(`Service ${initialData ? "updated" : "created"} successfully.`);
-            router.refresh();
-            router.push("/my-services");
+            try {
+                const subscriptionResponse: ApiResponse<Subscription> = initialData
+                    ? await updateSubscription(initialData.id, {
+                        account_id: currentUser.id,
+                        service_id: serviceId,
+                        start_date: values.start_date,
+                        end_date: values.end_date,
+                        status: initialData.status,
+                        plan: values.plan,
+                        notes: values.notes,
+                        reminder_frequency: values.reminder_frequency,
+                        alert_thresholds: values.alert_thresholds,
+                        reminder_channels: values.reminder_channels,
+                    })
+                    : await createSubscription({
+                        account_id: currentUser.id,
+                        service_id: serviceId,
+                        start_date: formatDateString(range.from ?? new Date()) ?? "",
+                        end_date: formatDateString(range.to ?? new Date()) ?? "",
+                        status: SubscriptionStatus.ACTIVE,
+                        plan: values.plan,
+                        notes: values.notes,
+                        reminder_frequency: values.reminder_frequency,
+                        alert_thresholds: values.alert_thresholds,
+                        reminder_channels: values.reminder_channels,
+                    });
+                toast.success(`Service ${initialData ? "updated" : "created"} successfully.`);
+                router.refresh();
+                router.push("/my-services");
+            } catch (subError: any) {
+                await deleteService(serviceId);
+                throw subError;
+            }
         } catch (error: any) {
             toast.error(error?.message || "Failed to create service. Please try again.");
             console.log("Failed to create service:", error);
@@ -137,7 +156,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} >
                 <div className="flex max-h-[800px] w-full flex-col justify-center space-y-6 transition-all lg:h-full lg:space-y-8">
-                    <FormField
+                    {/* <FormField
                         control={form.control}
                         name="icon"
                         render={({ field }) => (
@@ -152,7 +171,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                                 <FormMessage className="shad-form-message" />
                             </FormItem>
                         )}
-                    />
+                    /> */}
                     <div className="flex gap-5 w-full">
                         <FormField
                             control={form.control}
@@ -163,6 +182,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                                         <FormLabel className="shad-form-label">Service Name</FormLabel>
                                         <FormControl>
                                             <Input
+                                                disabled={initialData?.service.is_base}
                                                 placeholder="Enter service name"
                                                 className="shad-input"
                                                 {...field}
@@ -183,6 +203,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                                         <FormLabel className="shad-form-label">Provider</FormLabel>
                                         <FormControl>
                                             <Input
+                                                disabled={initialData?.service.is_base}
                                                 placeholder="Enter provider name"
                                                 className="shad-input"
                                                 {...field}
@@ -196,24 +217,17 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                         />
                     </div>
                     <div className="flex gap-5">
-                        <FormField
-                            control={form.control}
-                            name="name"
-                            render={({ field }) => (
-                                <FormItem className="w-1/2">
-                                    <div className="shad-form-item bg-white">
-                                        <FormLabel className="shad-form-label">Duration</FormLabel>
-                                        <FormControl>
-                                            <div className="flex justify-center">
-                                                <DateTimeRangePicker onUpdate={({ range }) => setRange(range)} />
-                                            </div>
-                                        </FormControl>
-                                    </div>
-
-                                    <FormMessage className="shad-form-message" />
-                                </FormItem>
-                            )}
-                        />
+                        <div className="shad-form-item bg-white w-1/2">
+                            <Label className="shad-form-label">Duration</Label>
+                            <div className="flex justify-center">
+                                {initialData ? <>
+                                    <FormattedDateTime date={initialData.start_date} />
+                                    &nbsp;-&nbsp;
+                                    <FormattedDateTime date={initialData.end_date} />
+                                </>
+                                    : <DateTimeRangePicker mode={dateRangesMode.FORM} onUpdate={({ range }) => setRange(range)} />}
+                            </div>
+                        </div>
                         <FormField
                             control={form.control}
                             name="plan"
@@ -223,6 +237,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                                         <FormLabel className="shad-form-label">Plan</FormLabel>
                                         <FormControl>
                                             <Input
+                                                disabled={initialData?.service.is_base}
                                                 placeholder="Enter plan name"
                                                 className="shad-input"
                                                 {...field}
@@ -260,7 +275,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
 
                     <div className="flex justify-center w-full">
                         <Button
-                            type="submit"
+                            onClick={() => setIsModalOpen(true)}
                             className="form-submit-button w-1/5"
                             disabled={isLoading}
                         >
@@ -278,8 +293,39 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                         </Button>
                     </div>
                 </div>
+                <Dialog open={isModalOpen && form.formState.isValid} onOpenChange={setIsModalOpen}>
+                    <DialogContent className="shad-dialog button">
+                        <DialogHeader className="flex flex-col gap-3">
+                            <DialogTitle className="text-center text-light-100">
+                                Warning
+                            </DialogTitle>
+                            <DialogDescription className="delete-confirmation">
+                                Please verify the duration carefully. The service duration cannot be modified after creation.
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <DialogFooter className="flex flex-col gap-3 md:flex-row">
+                            <Button onClick={() => setIsModalOpen(false)} className="modal-cancel-button" disabled={isLoading}>
+                                Cancel
+                            </Button>
+                            <Button type="submit" disabled={isLoading} className="modal-submit-button">
+                                <p className="capitalize">Accept</p>
+                                {isLoading && (
+                                    <Image
+                                        src="/assets/icons/loader.svg"
+                                        alt="loading"
+                                        width={24}
+                                        height={24}
+                                        className="animate-spin"
+                                    />
+                                )}
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
             </form>
-        </Form>
+        </Form >
+
     );
 };
 export default CustomSubscriptionForm;

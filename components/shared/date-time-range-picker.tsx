@@ -322,6 +322,10 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
             onClick={() => {
               setIsOpen(false);
               resetValues();
+              const params = new URLSearchParams(searchParams);
+              params.delete('start_date');
+              params.delete('end_date');
+              replace(`${path}?${params.toString()}`);
             }}
           >
             Cancel

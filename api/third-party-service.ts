@@ -21,7 +21,6 @@ export const thirdPartyServiceApi = {
 
             const subscriptionAdapter = SubscriptionAdapterFactory.createAdapter(service.id);
             const normalizedData = subscriptionAdapter.normalizeData(response.data.data);
-            console.log(normalizedData);
 
             return normalizedData;
         } catch (error) {

@@ -109,7 +109,9 @@ export const formatDateTime = (isoString: string | null | undefined) => {
   ];
   const month = monthNames[date.getMonth()];
 
-  return `${time}, ${day} ${month}`;
+  const year = date.getFullYear();
+
+  return `${time}, ${day} ${month} ${year}`;
 };
 
 export function formatDateString(date: Date) {

@@ -22,7 +22,7 @@ export interface SubscriptionBase {
     status: SubscriptionStatus;
     notes?: string;
     reminder_frequency?: number;
-    alert_threshold?: number[];
+    alert_thresholds?: number[];
     reminder_channels?: ReminderChannel[];
 }
 export interface Subscription extends SubscriptionBase {
