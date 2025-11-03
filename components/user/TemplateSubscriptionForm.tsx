@@ -28,18 +28,25 @@ import { useRouter } from "next/navigation";
 import { Skeleton } from "../ui/skeleton";
 import { thirdPartyServiceApi } from "@/api/third-party-service";
 import { formatDateString } from "@/lib/utils";
+import { ReminderChannel, Subscription } from "@/models/subscription";
+import { Textarea } from "../ui/textarea";
+import ReminderSettingsForm from "./ReminderSettingsForm";
 
 interface TemplateSubscriptionFormProps {
+    initialData?: Subscription;
     currentUser: Account;
 }
 
 const templateSubscriptionFormSchema = () => {
     return z.object({
-        customer_id: z.string().min(2).max(255),
+        notes: z.string().optional(),
+        reminder_frequency: z.number().min(1).optional(),
+        alert_threshold: z.array(z.number()).optional(),
+        reminder_channels: z.array(z.nativeEnum(ReminderChannel)).optional(),
     })
 };
 
-const TemplateSubscriptionForm = ({ currentUser }: TemplateSubscriptionFormProps) => {
+const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscriptionFormProps) => {
     const router = useRouter();
 
     const { data: baseServices, isLoading: isGetBaseServicesLoading } = getBaseServices();
@@ -48,13 +55,17 @@ const TemplateSubscriptionForm = ({ currentUser }: TemplateSubscriptionFormProps
     const [isCreateLoading, setCreateLoading] = useState(false);
     const [selectedService, setSelectedService] = useState<Service>(baseServices?.data[0] ?? null);
 
+    const [customerId, setCustomerId] = useState("");
     const [thirdPartySubscription, setThirdPartySubscription] = useState<any>();
 
     const formSchema = templateSubscriptionFormSchema();
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
-            customer_id: "",
+            notes: initialData?.notes ?? "",
+            reminder_frequency: initialData?.reminder_frequency ?? 24,
+            alert_threshold: initialData?.alert_thresholds ?? [7, 3, 1],
+            reminder_channels: initialData?.reminder_channels ?? [],
         },
     });
 
@@ -65,24 +76,6 @@ const TemplateSubscriptionForm = ({ currentUser }: TemplateSubscriptionFormProps
     }, [baseServices, isGetBaseServicesLoading]);
 
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
-        setSubmitIsLoading(true);
-        try {
-            const response = await thirdPartyServiceApi.getThirdPartyServices(selectedService, values.customer_id);
-            setThirdPartySubscription(response);
-            toast.success("Service fetched successfully!");
-        } catch (error: any) {
-            toast.error(error?.message || "Failed to create service. Please try again.");
-            console.log("Failed to create service:", error);
-        } finally {
-            setSubmitIsLoading(false);
-        }
-    };
-
-    const handleSelect = (value: string) => {
-        setSelectedService(JSON.parse(value));
-    }
-
-    const handleCreate = async () => {
         setCreateLoading(true);
         try {
             await createSubscription({
@@ -92,7 +85,10 @@ const TemplateSubscriptionForm = ({ currentUser }: TemplateSubscriptionFormProps
                 end_date: formatDateString(thirdPartySubscription.end_date ?? new Date().toISOString()),
                 status: thirdPartySubscription.status ?? "active",
                 plan: thirdPartySubscription.plan ?? "",
-                notes: "",
+                notes: values.notes ?? "",
+                reminder_frequency: values.reminder_frequency ?? 24,
+                alert_thresholds: values.alert_threshold ?? [7, 3, 1],
+                reminder_channels: values.reminder_channels ?? [],
             })
             toast.success("Service created successfully!");
             router.refresh();
@@ -103,7 +99,26 @@ const TemplateSubscriptionForm = ({ currentUser }: TemplateSubscriptionFormProps
         } finally {
             setCreateLoading(false);
         }
+    };
+
+    const handleSearch = async () => {
+        setSubmitIsLoading(true);
+        try {
+            const response = await thirdPartyServiceApi.getThirdPartyServices(selectedService, customerId);
+            setThirdPartySubscription(response);
+            toast.success("Service fetched successfully!");
+        } catch (error: any) {
+            toast.error(error?.message || "Failed to create service. Please try again.");
+            console.log("Failed to create service:", error);
+        } finally {
+            setSubmitIsLoading(false);
+        }
     }
+
+    const handleSelect = (value: string) => {
+        setSelectedService(JSON.parse(value));
+    }
+
 
     if (isGetBaseServicesLoading) return <Loading message="Loading template services" size="lg" />
 
@@ -129,28 +144,16 @@ const TemplateSubscriptionForm = ({ currentUser }: TemplateSubscriptionFormProps
                     </div>
 
                     <div className="flex gap-3 w-1/2">
-                        <FormField
-                            control={form.control}
-                            name="customer_id"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <div className="shad-form-item w-[550px] bg-white">
-                                        <FormLabel className="shad-form-label">Customer ID</FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                placeholder="Enter your ID"
-                                                className="shad-input"
-                                                {...field}
-                                            />
-                                        </FormControl>
-                                    </div>
 
-                                    <FormMessage className="shad-form-message" />
-                                </FormItem>
-                            )}
-                        />
-
-                        <Button className='search-button my-auto' type="submit" disabled={isSubmitLoading}>
+                        <div className="shad-form-item w-[550px] bg-white">
+                            <FormLabel className="shad-form-label">Customer ID</FormLabel>
+                            <Input
+                                placeholder="Enter your service ID"
+                                className="shad-input"
+                                onChange={(e) => setCustomerId(e.target.value)}
+                            />
+                        </div>
+                        <Button className='search-button my-auto' onClick={handleSearch} disabled={isSubmitLoading}>
                             <Image
                                 src="/assets/icons/search.svg"
                                 alt="Search"
@@ -165,16 +168,38 @@ const TemplateSubscriptionForm = ({ currentUser }: TemplateSubscriptionFormProps
                     <Skeleton className="rounded-xl h-full w-full" />
                 )}
 
-                {thirdPartySubscription &&
+                {thirdPartySubscription && <>
                     <div className="rounded-xl bg-white border border-light-300 p-5 shadow-drop-1 mb-5">
                         <TemplateServiceDetails service={selectedService!} subscription={thirdPartySubscription} />
                     </div>
-                }
 
-                <div className="flex justify-center w-full">
+                    <FormField
+                        control={form.control}
+                        name="notes"
+                        render={({ field }) => (
+                            <FormItem>
+                                <div className="flex flex-col justify-center rounded-xl border border-light-300 px-4 py-1 shadow-drop-1 bg-white w-full mb-5">
+                                    <FormLabel className="shad-form-label">Notes</FormLabel>
+                                    <FormControl>
+                                        <Textarea
+                                            placeholder="Enter additional notes"
+                                            className="shad-input"
+                                            {...field}
+                                        />
+                                    </FormControl>
+                                    <FormMessage className="shad-form-message" />
+                                </div>
+                            </FormItem>
+                        )}
+                    />
+
+                    <ReminderSettingsForm control={form.control} />
+                </>}
+
+                <div className="flex justify-center w-full mt-5">
                     <Button
                         disabled={!thirdPartySubscription || isCreateLoading}
-                        onClick={handleCreate}
+                        type="submit"
                         className="form-submit-button w-1/5"
                     >
                         Create
