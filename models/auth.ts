@@ -6,6 +6,7 @@ export interface RegisterRequest {
 export interface VerifyOTPRequest {
   email: string;
   otp: string;
+  fcm_token: string;
 }
 
 export interface LoginRequest {
