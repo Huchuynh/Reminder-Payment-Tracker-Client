@@ -268,7 +268,7 @@
   }
 
   .recent-file-name {
-    @apply subtitle-2 line-clamp-1 w-full text-light-100 sm:max-w-[200px] lg:max-w-[250px] !important;
+    @apply subtitle-2 line-clamp-1 w-full text-light-100 sm:max-w-[450px] lg:max-w-[500px] !important;
   }
 
   .recent-file-date {

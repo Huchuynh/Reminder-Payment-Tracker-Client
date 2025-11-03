@@ -10,6 +10,8 @@ import { logout } from "@/hooks/auth/useLogout";
 import toast from "react-hot-toast";
 import { Button } from "../ui/button";
 import { Account } from "@/models/account";
+import { useNotificationContext } from "@/context/NotificationProvider";
+import { Badge } from "../ui/badge";
 
 interface Props {
   full_name: string;
@@ -21,6 +23,8 @@ const Sidebar = ({ full_name, email, avatar }: Partial<Account>) => {
   const pathname = usePathname();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+
+  const { newCount } = useNotificationContext();
 
   const handleLogout = async () => {
     try {
@@ -66,7 +70,7 @@ const Sidebar = ({ full_name, email, avatar }: Partial<Account>) => {
               <Link key={name} href={url} className="lg:w-full">
                 <li
                   className={cn(
-                    "sidebar-nav-item",
+                    "sidebar-nav-item relative",
                     isActive && "shad-active"
                   )}
                 >
@@ -81,6 +85,11 @@ const Sidebar = ({ full_name, email, avatar }: Partial<Account>) => {
                     )}
                   />
                   <p className="hidden lg:block">{name}</p>
+                  {newCount > 0 && url === "/notifications" && (
+                    <Badge className="bg-white text-brand hover:bg-white rounded-full">
+                      {newCount}
+                    </Badge>
+                  )}
                 </li>
               </Link>
             )
