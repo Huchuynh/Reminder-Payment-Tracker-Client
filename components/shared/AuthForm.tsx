@@ -24,6 +24,7 @@ import { CredentialResponse, GoogleLogin } from '@react-oauth/google';
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { USER_ROLE } from "@/constants";
+import { getFcmToken } from "@/lib/actions/firebase";
 
 type FormType = "sign-up" | "sign-in";
 
@@ -79,7 +80,8 @@ const AuthForm = ({ type }: { type: FormType }) => {
 
     try {
       if (credentialResponse.credential) {
-        const response = await loginGoogle({ credentials: credentialResponse.credential });
+        const fcmToken = await getFcmToken();
+        const response = await loginGoogle({ credentials: credentialResponse.credential, fcm_token: fcmToken ?? "" });
 
         if (response.data.account.role === USER_ROLE.USER) {
           router.push("/");

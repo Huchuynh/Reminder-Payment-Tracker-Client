@@ -15,6 +15,7 @@ export interface LoginRequest {
 
 export interface GoogleLoginRequest {
   credentials: string;
+  fcm_token: string;
 }
 
 

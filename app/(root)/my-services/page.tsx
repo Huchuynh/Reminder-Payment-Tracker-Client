@@ -53,7 +53,7 @@ const MyServices = () => {
     } = useGetSubscriptionList(query);
 
     const handleSearch = () => {
-        setQuery(buildQueryObject);
+        setQuery(buildQueryObject());
         mutate();
     }
 
