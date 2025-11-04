@@ -38,7 +38,8 @@ const SelectStatusComponent = () => {
                     >
                         <Badge
                             variant="secondary"
-                            className={status.className}>
+                            className={status.className}
+                        >
                             {status.value}
                         </Badge>
                     </SelectItem>

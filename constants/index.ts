@@ -114,7 +114,7 @@ export const serviceStatus = [
   },
   {
     value: 'expired',
-    className: "bg-red text-red-800",
+    className: "bg-red-900 text-white",
   },
   {
     value: 'canceled',
@@ -122,8 +122,16 @@ export const serviceStatus = [
   },
   {
     value: 'expiring',
-    className: "bg-dark-100 text-dark-800",
+    className: "bg-dark-100 text-white",
   },
+  {
+    value: 'overdue',
+    className: "bg-yellow-100 text-yellow-800",
+  },
+  {
+    value: 'paid',
+    className: "bg-blue-700 text-white",
+  }
 ]
 
 export const enum dateRangesMode {
