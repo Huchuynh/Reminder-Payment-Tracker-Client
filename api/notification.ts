@@ -13,6 +13,15 @@ export const notificationApi = {
         }
     },
 
+    async getAdminNotificationLogList(url: string) {
+        try {
+            const response = await axiosInstance.get(url);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
     async sendReminder(subscription: Subscription) {
         try {
             const response = await axiosInstance.post(`${prefix}/admin/send-reminder`, {

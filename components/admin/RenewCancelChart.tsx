@@ -27,8 +27,8 @@ export default function RenewCancelChart({ params }: { params: RenewCancelStatis
     if (isLoading) return <Skeleton className="w-full h-80 rounded-lg" />;
 
     const chartData = [
-        { name: "Renewed", value: statisticData.data?.renewed_rate, fill: "#0089F1" },
-        { name: "Canceled", value: statisticData.data?.canceled_rate, fill: "#56B8FF" },
+        { label: "Renewed", value: statisticData.data?.renewed, fill: "#0089F1" },
+        { label: "Canceled", value: statisticData.data?.canceled, fill: "#56B8FF" },
     ];
 
     return (
@@ -40,12 +40,9 @@ export default function RenewCancelChart({ params }: { params: RenewCancelStatis
                 </CardDescription>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col items-center justify-center">
-                {!statisticData.data &&
-                    <div className="text-center text-sm text-muted-foreground">{statisticData.message}</div>
-                }
                 <CardContent className="flex-1 flex flex-col items-center justify-center">
                     {!statisticData.data ? (
-                        <div className="text-center text-sm text-muted-foreground">
+                        <div className="mt-10 text-center text-sm text-muted-foreground">
                             {statisticData.message}
                         </div>
                     ) : (
@@ -55,16 +52,15 @@ export default function RenewCancelChart({ params }: { params: RenewCancelStatis
                         >
                             <PieChart>
                                 <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-                                <Pie data={chartData} dataKey="value" nameKey="name" />
-                                <ChartLegend
-                                    content={<ChartLegendContent nameKey="name" />}
+                                <Pie data={chartData} dataKey="value" nameKey="label" />
+                                {/* <ChartLegend
+                                    content={<ChartLegendContent nameKey="label" />}
                                     className="-translate-y-2 flex-wrap gap-2 *:basis-1/4 *:justify-center"
-                                />
+                                /> */}
                             </PieChart>
                         </ChartContainer>
                     )}
                 </CardContent>
-
             </CardContent>
         </Card>
     );
