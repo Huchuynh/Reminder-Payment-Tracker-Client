@@ -40,6 +40,15 @@ export const subscriptionApi = {
         }
     },
 
+    async paySubscription(id: number) {
+        try {
+            const response = await axiosInstance.post(`${prefix}/${id}/pay`);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
     async getSubscription(id: number) {
         try {
             const response = await axiosInstance.get(`${prefix}/${id}`);

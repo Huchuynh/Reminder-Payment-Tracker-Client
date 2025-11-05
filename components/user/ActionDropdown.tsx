@@ -30,6 +30,7 @@ import { renewSubscription } from "@/hooks/subscription/useRenewSubscription";
 import { unsubscribe } from "@/hooks/subscription/useUnsubscribe";
 import { formatDateString } from "@/lib/utils";
 import toast from "react-hot-toast";
+import { paySubscription } from "@/hooks/subscription/usePaySubscription";
 
 const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
   const path = usePathname();
@@ -54,8 +55,8 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
 
     const actions = {
       renew: () => renewSubscription(subscription.id, formatDateString(renewalDate)),
-      unsubscribe: () => unsubscribe(subscription.id)
-      // delete: () => deleteService(subscription.id),
+      unsubscribe: () => unsubscribe(subscription.id),
+      pay: () => paySubscription(subscription.id),
     };
 
     try {
@@ -89,15 +90,15 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
               <DateTimePicker date={renewalDate} onPickerChange={setRenewalDate} />
             </div>
           )}
-          {value === DropdownAction.UNSUBSCRIBE && (
+          {[DropdownAction.UNSUBSCRIBE, DropdownAction.PAY].includes(value as DropdownAction) && (
             <DialogDescription className="delete-confirmation">
-              Are you sure you want to unsubscribe from service{" "}
+              Are you sure you want to {value} {" "}
               <span className="delete-file-name">{subscription.service.name}</span>?
             </DialogDescription>
           )}
           {value === DropdownAction.DETAILS && <SubscriptionDetails subscription={subscription} />}
         </DialogHeader>
-        {[DropdownAction.UNSUBSCRIBE, DropdownAction.RENEW].includes(value as DropdownAction) && (
+        {[DropdownAction.UNSUBSCRIBE, DropdownAction.RENEW, DropdownAction.PAY].includes(value as DropdownAction) && (
           <DialogFooter className="flex flex-col gap-3 md:flex-row">
             <Button onClick={closeAllModels} className="modal-cancel-button" disabled={isLoading}>
               Cancel
@@ -147,7 +148,7 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
               onClick={() => {
                 setAction(actionItem);
 
-                if ([DropdownAction.UNSUBSCRIBE, DropdownAction.RENEW, DropdownAction.DETAILS].includes(actionItem.value as DropdownAction)) {
+                if ([DropdownAction.UNSUBSCRIBE, DropdownAction.RENEW, DropdownAction.DETAILS, DropdownAction.PAY].includes(actionItem.value as DropdownAction)) {
                   setIsModalOpen(true);
                 } else {
                   router.push(`${path}/${subscription.id}`);

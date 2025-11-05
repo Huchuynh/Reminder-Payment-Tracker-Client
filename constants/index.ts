@@ -31,6 +31,7 @@ export const enum DropdownAction {
   DETAILS = "details",
   RENEW = "renew",
   UNSUBSCRIBE = "unsubscribe",
+  PAY = "pay",
 }
 
 export const actionsDropdownItems = [
@@ -48,6 +49,11 @@ export const actionsDropdownItems = [
     label: "Renew",
     icon: "/assets/icons/share.svg",
     value: DropdownAction.RENEW,
+  },
+  {
+    label: "Pay",
+    icon: "/assets/icons/download.svg",
+    value: DropdownAction.PAY,
   },
   {
     label: "Unsubscribe",
