@@ -22,7 +22,7 @@ import {
   subDays,
   subMonths,
 } from "date-fns";
-import { enUS, type Locale } from "date-fns/locale";
+import { enUS, vi, type Locale } from "date-fns/locale";
 import { CalendarIcon, CheckIcon, ChevronRightIcon } from "lucide-react";
 import * as React from "react";
 import { DateTimeInput } from "./date-time-input";
@@ -31,7 +31,7 @@ import { dateRangesMode, PRESETS } from "@/constants";
 
 const formatDateTime = (
   date: Date | undefined,
-  locale: Locale = enUS,
+  locale: Locale = vi,
 ): string => {
   if (!date || !isValid(date)) return "Select date";
   return format(date, "PPP p", { locale });
@@ -53,7 +53,7 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
   initialDateTo,
   onUpdate,
   align = "center",
-  locale = enUS,
+  locale = vi,
   className,
   mode = dateRangesMode.FILTER,
 }) => {

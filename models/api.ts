@@ -21,3 +21,7 @@ export interface SubscriptionsApiPagination extends ApiPagination {
     end_date?: string;
     status: SubscriptionStatus;
 }
+
+export interface AccountApiPagination extends ApiPagination {
+    status: SubscriptionStatus;
+}

@@ -82,8 +82,8 @@ export const adminSideBarLinks = [
   },
   {
     img: "/assets/icons/admin/users.svg",
-    route: "/admin/users",
-    text: "Users",
+    route: "/admin/accounts",
+    text: "Accounts",
   },
   {
     img: "/assets/icons/admin/bookmark.svg",
@@ -123,6 +123,10 @@ export const serviceStatus = [
   {
     value: 'expiring',
     className: "bg-dark-100 text-dark-800",
+  },
+  {
+    value: 'overdue',
+    className: "bg-yellow-100 text-yellow-800",
   },
 ]
 

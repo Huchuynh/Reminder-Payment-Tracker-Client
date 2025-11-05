@@ -115,7 +115,7 @@ export const formatDateTime = (isoString: string | null | undefined) => {
 };
 
 export function formatDateString(date: Date) {
-  return date.toLocaleString("sv-SE").replace("T", " ").replace("Z", "");
+  return date.toLocaleString("vi-VN").replace("T", " ").replace("Z", "");
 }
 
 export const getFileIcon = (

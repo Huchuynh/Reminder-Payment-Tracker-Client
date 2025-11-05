@@ -55,7 +55,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                     <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
                         {cancelText}
                     </Button>
-                    <Button variant="destructive" onClick={handleConfirm} disabled={loading}>
+                    <Button variant="destructive" className='bg-primary-admin hover:bg-primary-admin-dark' onClick={handleConfirm} disabled={loading}>
                         {confirmText}
                     </Button>
                 </DialogFooter>
