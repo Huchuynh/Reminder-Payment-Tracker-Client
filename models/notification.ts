@@ -1,6 +1,8 @@
+import { Account } from "./account";
+
 export interface Notification {
     id: string,
-    notifiable_id: number,
+    notifiable: Partial<Account>,
     notification_data: {
         subscription_id: number,
         service_name: string,
@@ -10,4 +12,5 @@ export interface Notification {
     },
     read_at: string | null,
     created_at: string,
+    sent_at: string,
 }

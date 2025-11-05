@@ -88,8 +88,8 @@ export const adminSideBarLinks = [
   },
   {
     img: "/assets/icons/admin/users.svg",
-    route: "/admin/users",
-    text: "Users",
+    route: "/admin/accounts",
+    text: "Accounts",
   },
   {
     img: "/assets/icons/admin/bookmark.svg",
