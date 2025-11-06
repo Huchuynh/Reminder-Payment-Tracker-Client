@@ -53,7 +53,7 @@ const subscriptionFormSchema = () => {
         plan: z.string().min(2).max(255),
         notes: z.string().optional(),
         reminder_frequency: z.number().min(1).optional(),
-        alert_thresholds: z.array(z.number()).optional(),
+        alert_thresholds: z.number().min(1).optional(),
         reminder_channels: z.array(z.nativeEnum(ReminderChannel)).optional(),
     })
 };
@@ -81,7 +81,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
             plan: initialData?.plan ?? "",
             notes: initialData?.notes ?? "",
             reminder_frequency: initialData?.reminder_frequency ?? 24,
-            alert_thresholds: initialData?.alert_thresholds ?? [7, 3, 1],
+            alert_thresholds: initialData?.alert_thresholds ?? 1,
             reminder_channels: initialData?.reminder_channels ?? [],
         },
     });

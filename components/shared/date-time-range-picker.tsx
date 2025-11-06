@@ -31,7 +31,7 @@ import { dateRangesMode, PRESETS } from "@/constants";
 
 const formatDateTime = (
   date: Date | undefined,
-  locale: Locale = vi,
+  locale: Locale = enUS,
 ): string => {
   if (!date || !isValid(date)) return "Select date";
   return format(date, "PPP p", { locale });
@@ -53,7 +53,7 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
   initialDateTo,
   onUpdate,
   align = "center",
-  locale = vi,
+  locale = enUS,
   className,
   mode = dateRangesMode.FILTER,
 }) => {

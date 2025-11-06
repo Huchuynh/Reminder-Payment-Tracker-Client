@@ -115,7 +115,7 @@ export const formatDateTime = (isoString: string | null | undefined) => {
 };
 
 export function formatDateString(date: Date) {
-  return date.toLocaleString("vi-VN").replace("T", " ").replace("Z", "");
+  return date.toLocaleString("sv-SE").replace("T", " ").replace("Z", "");
 }
 
 export const getFileIcon = (
@@ -243,7 +243,7 @@ export const getFileTypesParams = (type: string) => {
   }
 };
 
-export const getSubscriptionStatusColor = (status: string) => {
+export const getSubscriptionStatusColor = (status: SubscriptionStatus) => {
   switch (status) {
     case SubscriptionStatus.ACTIVE:
       return serviceStatus[0].className;
@@ -251,7 +251,11 @@ export const getSubscriptionStatusColor = (status: string) => {
       return serviceStatus[1].className;
     case SubscriptionStatus.CANCELED:
       return serviceStatus[2].className;
-    default:
+    case SubscriptionStatus.EXPIRING:
       return serviceStatus[3].className;
+    case SubscriptionStatus.PAID:
+      return serviceStatus[4].className;
+    default:
+      return "bg-light-300 text-light-800";
   }
 }

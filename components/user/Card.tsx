@@ -1,7 +1,7 @@
 import { getSubscriptionStatusColor } from "@/lib/utils";
 import FormattedDateTime from "./FormattedDateTime";
 import ActionDropdown from "./ActionDropdown";
-import { Subscription } from "@/models/subscription";
+import { Subscription, SubscriptionStatus } from "@/models/subscription";
 import Image from "next/image";
 import { servicePlaceholderUrl } from "@/constants";
 import { Badge } from "../ui/badge";
@@ -28,7 +28,7 @@ const Card = ({ subscription }: { subscription: Subscription }) => {
           <p className="subtitle-2 line-clamp-1">{subscription.service.name}</p>
           <Badge
             variant="secondary"
-            className={getSubscriptionStatusColor(subscription.status)}
+            className={getSubscriptionStatusColor(subscription.status as SubscriptionStatus) + " hover:" + getSubscriptionStatusColor(subscription.status as SubscriptionStatus)}
           >
             {subscription.status}
           </Badge>

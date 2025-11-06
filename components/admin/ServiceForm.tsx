@@ -37,6 +37,9 @@ const serviceFormSchema = () => {
     name: z.string().min(2).max(255),
     provider: z.string().min(2).max(255),
     icon: z.string().optional(),
+    base_url: z.string().url().optional(),
+    method: z.string().optional(),
+    token: z.string().optional(),
   });
 };
 
@@ -49,17 +52,19 @@ const ServiceForm = ({ initialData }: ServiceFormProps) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: initialData?.name || "",
-      provider: initialData?.provider || "",
-      icon: initialData?.icon || "",
+      name: initialData?.name ?? "",
+      provider: initialData?.provider ?? "",
+      icon: initialData?.icon ?? "",
+      base_url: initialData?.service_apis?.[0]?.base_url ?? "",
+      method: initialData?.service_apis?.[0]?.method ?? "",
+      token: initialData?.service_apis?.[0]?.token ?? "",
     },
   });
 
-  if(isAuthLoading) return <Loading message="Loading current user..." size="lg"/>
+  if (isAuthLoading) return <Loading message="Loading current user..." size="lg" />
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
-
 
     try {
       const response: ApiResponse<Service> = initialData
@@ -134,6 +139,66 @@ const ServiceForm = ({ initialData }: ServiceFormProps) => {
         />
         <FormField
           control={form.control}
+          name={"base_url"}
+          render={({ field }) => (
+            <FormItem className="flex flex-col gap-1">
+              <FormLabel className="text-base font-normal text-dark-500">
+                Base URL
+              </FormLabel>
+              <FormControl>
+                <Input
+                  required
+                  placeholder="Service base URL"
+                  {...field}
+                  className="book-form_input"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name={"method"}
+          render={({ field }) => (
+            <FormItem className="flex flex-col gap-1">
+              <FormLabel className="text-base font-normal text-dark-500">
+                Method
+              </FormLabel>
+              <FormControl>
+                <Input
+                  required
+                  placeholder="Method"
+                  {...field}
+                  className="book-form_input"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name={"token"}
+          render={({ field }) => (
+            <FormItem className="flex flex-col gap-1">
+              <FormLabel className="text-base font-normal text-dark-500">
+                Token
+              </FormLabel>
+              <FormControl>
+                <Input
+                  required
+                  placeholder="Token"
+                  {...field}
+                  className="book-form_input"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        {/* <FormField
+          control={form.control}
           name={"icon"}
           render={({ field }) => (
             <FormItem className="flex flex-col gap-1">
@@ -141,7 +206,7 @@ const ServiceForm = ({ initialData }: ServiceFormProps) => {
                 Service Icon
               </FormLabel>
               <FormControl>
-                {/* <FileUpload
+                <FileUpload
                   type="image"
                   accept="image/*"
                   placeholder="Upload a book cover"
@@ -149,7 +214,7 @@ const ServiceForm = ({ initialData }: ServiceFormProps) => {
                   variant="light"
                   onFileChange={field.onChange}
                   value={field.value}
-                /> */}
+                />
                 <Image
                   src={field.value || "/assets/icons/upload.svg"}
                   alt="Service Icon"
@@ -161,7 +226,7 @@ const ServiceForm = ({ initialData }: ServiceFormProps) => {
               <FormMessage />
             </FormItem>
           )}
-        />
+        /> */}
         <Button type="submit" className="book-form_btn text-white" disabled={isLoading}>
           {initialData ? "Update" : "Create"}
           {isLoading && (

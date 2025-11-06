@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -30,7 +30,24 @@ import { renewSubscription } from "@/hooks/subscription/useRenewSubscription";
 import { unsubscribe } from "@/hooks/subscription/useUnsubscribe";
 import { formatDateString } from "@/lib/utils";
 import toast from "react-hot-toast";
-import { paySubscription } from "@/hooks/subscription/usePaySubscription";
+import { markAsPaidSubscription } from "@/hooks/subscription/useMarkAsPaidSubscription";
+import { addDays } from "date-fns";
+
+const isDisabledAction = (action: DropdownAction, status: SubscriptionStatus) => {
+  switch (action) {
+    case DropdownAction.EDIT:
+    case DropdownAction.DETAILS:
+      return false;
+    case DropdownAction.RENEW:
+      return status === SubscriptionStatus.CANCELED;
+    case DropdownAction.UNSUBSCRIBE:
+      return status === SubscriptionStatus.CANCELED;
+    case DropdownAction.MARK_AS_PAID:
+      return status !== SubscriptionStatus.EXPIRED;
+    default:
+      return true;
+  }
+};
 
 const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
   const path = usePathname();
@@ -41,7 +58,13 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
   const [action, setAction] = useState<ActionType | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const [renewalDate, setRenewalDate] = useState<Date>(new Date());
+  const now = new Date();
+  const endDate = new Date(subscription.end_date);
+
+  const defaultDate = useMemo(() => {
+    return endDate > now ? addDays(endDate, 1) : addDays(now, 1);
+  }, [endDate]);
+  const [renewalDate, setRenewalDate] = useState<Date>(defaultDate);
 
   const closeAllModels = () => {
     setIsModalOpen(false);
@@ -56,7 +79,7 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
     const actions = {
       renew: () => renewSubscription(subscription.id, formatDateString(renewalDate)),
       unsubscribe: () => unsubscribe(subscription.id),
-      pay: () => paySubscription(subscription.id),
+      markAsPaid: () => markAsPaidSubscription(subscription.id),
     };
 
     try {
@@ -87,24 +110,24 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
           {value === DropdownAction.RENEW && (
             <div className="flex flex-col gap-4">
               <Label>Renewal Date</Label>
-              <DateTimePicker date={renewalDate} onPickerChange={setRenewalDate} />
+              <DateTimePicker date={renewalDate} onPickerChange={setRenewalDate} minDate={defaultDate} />
             </div>
           )}
-          {[DropdownAction.UNSUBSCRIBE, DropdownAction.PAY].includes(value as DropdownAction) && (
+          {[DropdownAction.UNSUBSCRIBE, DropdownAction.MARK_AS_PAID].includes(value as DropdownAction) && (
             <DialogDescription className="delete-confirmation">
-              Are you sure you want to {value} {" "}
+              Are you sure you want to {label} {" "}
               <span className="delete-file-name">{subscription.service.name}</span>?
             </DialogDescription>
           )}
           {value === DropdownAction.DETAILS && <SubscriptionDetails subscription={subscription} />}
         </DialogHeader>
-        {[DropdownAction.UNSUBSCRIBE, DropdownAction.RENEW, DropdownAction.PAY].includes(value as DropdownAction) && (
+        {[DropdownAction.UNSUBSCRIBE, DropdownAction.RENEW, DropdownAction.MARK_AS_PAID].includes(value as DropdownAction) && (
           <DialogFooter className="flex flex-col gap-3 md:flex-row">
             <Button onClick={closeAllModels} className="modal-cancel-button" disabled={isLoading}>
               Cancel
             </Button>
             <Button onClick={handleAction} disabled={isLoading} className="modal-submit-button">
-              <p className="capitalize">{value}</p>
+              <p className="capitalize">{label}</p>
               {isLoading && (
                 <Image
                   src="/assets/icons/loader.svg"
@@ -137,9 +160,7 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           {actionsDropdownItems.map((actionItem) => {
-            const disabled =
-              subscription.status === SubscriptionStatus.CANCELED &&
-              actionItem.value !== DropdownAction.DETAILS;
+            const disabled = isDisabledAction(actionItem.value as DropdownAction, subscription.status);
 
             return <DropdownMenuItem
               key={actionItem.value}
@@ -148,7 +169,7 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
               onClick={() => {
                 setAction(actionItem);
 
-                if ([DropdownAction.UNSUBSCRIBE, DropdownAction.RENEW, DropdownAction.DETAILS, DropdownAction.PAY].includes(actionItem.value as DropdownAction)) {
+                if ([DropdownAction.UNSUBSCRIBE, DropdownAction.RENEW, DropdownAction.DETAILS, DropdownAction.MARK_AS_PAID].includes(actionItem.value as DropdownAction)) {
                   setIsModalOpen(true);
                 } else {
                   router.push(`${path}/${subscription.id}`);

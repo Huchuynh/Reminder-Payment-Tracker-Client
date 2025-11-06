@@ -40,9 +40,9 @@ export const subscriptionApi = {
         }
     },
 
-    async paySubscription(id: number) {
+    async markAsPaidSubscription(id: number) {
         try {
-            const response = await axiosInstance.post(`${prefix}/${id}/pay`);
+            const response = await axiosInstance.post(`${prefix}/${id}/mark-as-paid`);
             return response.data;
         } catch (error) {
             throw error;

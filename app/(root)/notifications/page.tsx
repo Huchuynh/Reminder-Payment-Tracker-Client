@@ -41,11 +41,12 @@ const NotificationPage = () => {
             <section className="dashboard-recent-files w-full">
                 <div className='flex justify-between items-center'>
                     <h2 className="h3 xl:h2 text-light-100">Recent notifications</h2>
-                    <Button className="text-sm text-white primary-btn p-2">Mark all as read</Button>
+                    {/* <Button className="text-sm text-white primary-btn p-2">Mark all as read</Button> */}
                 </div>
                 {isLoading ?
-                    <Skeleton className="h-10 w-full mb-2" />
-                    : notificationList.length > 0 ? (
+                    Array.from({ length: 5 }).map((_, index) =>
+                        <Skeleton className="h-12 w-full mt-5" key={index} />
+                    ) : notificationList.length > 0 ? (
                         <ul className="mt-5 flex flex-col gap-5">
                             {notificationList.map((notification: Notification, index: number) => (
                                 // <Card key={notification.id} notification={notification} />

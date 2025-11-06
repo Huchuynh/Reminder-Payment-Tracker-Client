@@ -26,7 +26,7 @@ const ReminderSettingsForm = ({ control }: ServiceReminderSettingsFormProps) => 
                                 <FormControl>
                                     <Input
                                         type='number'
-                                        min={1}
+                                        min={0}
                                         max={168}
                                         placeholder="Enter reminder frequency"
                                         className="shad-input"
@@ -76,15 +76,18 @@ const ReminderSettingsForm = ({ control }: ServiceReminderSettingsFormProps) => 
             </div>
             <FormField
                 control={control}
-                name="alert_threshold"
+                name="alert_thresholds"
                 render={({ field }) => (
                     <FormItem className="w-1/2">
                         <div className="flex flex-col justify-center rounded-xl border border-light-300 py-2 px-5 shadow-drop-1 bg-white">
                             <FormLabel className="shad-form-label mb-2">Reminder Before Expiry (Day)</FormLabel>
-                            <AlertThresholdField
-                                control={control}
-                                name="alert_thresholds"
-                                label="Enter alert threshold"
+                            <Input
+                                type='number'
+                                min={0}
+                                max={30}
+                                placeholder="Enter alert thresholds"
+                                className="shad-input"
+                                {...field}
                             />
                         </div>
                         <FormMessage className="shad-form-message" />
