@@ -32,10 +32,12 @@ import { formatDateString } from "@/lib/utils";
 import toast from "react-hot-toast";
 import { markAsPaidSubscription } from "@/hooks/subscription/useMarkAsPaidSubscription";
 import { addDays } from "date-fns";
+import SubscriptionHistory from "./SubscriptionHistory";
 
 const isDisabledAction = (action: DropdownAction, status: SubscriptionStatus) => {
   switch (action) {
     case DropdownAction.EDIT:
+    case DropdownAction.HISTORY:
     case DropdownAction.DETAILS:
       return false;
     case DropdownAction.RENEW:
@@ -120,6 +122,7 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
             </DialogDescription>
           )}
           {value === DropdownAction.DETAILS && <SubscriptionDetails subscription={subscription} />}
+          {value === DropdownAction.HISTORY && <SubscriptionHistory subscriptionId={subscription.id} />}
         </DialogHeader>
         {[DropdownAction.UNSUBSCRIBE, DropdownAction.RENEW, DropdownAction.MARK_AS_PAID].includes(value as DropdownAction) && (
           <DialogFooter className="flex flex-col gap-3 md:flex-row">
@@ -168,13 +171,11 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
               disabled={disabled}
               onClick={() => {
                 setAction(actionItem);
-
-                if ([DropdownAction.UNSUBSCRIBE, DropdownAction.RENEW, DropdownAction.DETAILS, DropdownAction.MARK_AS_PAID].includes(actionItem.value as DropdownAction)) {
-                  setIsModalOpen(true);
-                } else {
+                if (DropdownAction.EDIT === actionItem.value) {
                   router.push(`${path}/${subscription.id}`);
+                } else {
+                  setIsModalOpen(true);
                 }
-
               }}
             >
 

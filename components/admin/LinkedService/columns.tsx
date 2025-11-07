@@ -76,7 +76,7 @@ export const getLinkedServiceColumns = (onSendReminderClick: (subscription: Subs
         cell: ({ row }: { row: any }) => {
             const subscription = row.original;
             return (
-                <Badge variant="secondary" className={getSubscriptionStatusColor(subscription.status as SubscriptionStatus)}>
+                <Badge variant="secondary" className={getSubscriptionStatusColor(subscription.status as SubscriptionStatus) + " hover:" + getSubscriptionStatusColor(subscription.status as SubscriptionStatus)}>
                     {subscription.status}
                 </Badge>
             );

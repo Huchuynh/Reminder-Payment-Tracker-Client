@@ -29,6 +29,7 @@ export const navItems = [
 export const enum DropdownAction {
   EDIT = "edit",
   DETAILS = "details",
+  HISTORY = "history",
   RENEW = "renew",
   UNSUBSCRIBE = "unsubscribe",
   MARK_AS_PAID = "mark_as_paid",
@@ -44,6 +45,11 @@ export const actionsDropdownItems = [
     label: "Details",
     icon: "/assets/icons/info.svg",
     value: DropdownAction.DETAILS,
+  },
+  {
+    label: "History",
+    icon: "/assets/icons/info.svg",
+    value: DropdownAction.HISTORY,
   },
   {
     label: "Renew",

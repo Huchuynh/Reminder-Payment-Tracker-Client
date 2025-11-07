@@ -65,5 +65,14 @@ export const subscriptionApi = {
         } catch (error) {
             throw error;
         }
-    }
+    },
+
+    async getSubscriptionHistoryById(id: number) {
+        try {
+            const response = await axiosInstance.get(`${prefix}/${id}/history`);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
 };
