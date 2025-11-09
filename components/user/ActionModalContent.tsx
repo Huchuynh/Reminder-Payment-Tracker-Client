@@ -23,7 +23,7 @@ const ImageThumbnail = ({ subscription }: { subscription: Subscription }) => (
   </div>
 );
 
-const DetailRow = ({ label, value }: { label: string; value?: string }) => (
+const DetailRow = ({ label, value }: { label: string; value: string | null }) => (
   <div className="flex">
     <p className="file-details-label text-left">{label}</p>
     <p className="file-details-value text-left">{value}</p>

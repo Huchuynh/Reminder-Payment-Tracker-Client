@@ -136,7 +136,7 @@
   }
 
   .caption {
-    @apply text-[12px] leading-[16px] font-normal;
+    @apply text-[11px] leading-[16px] font-normal;
   }
 
   .overline {
@@ -508,7 +508,7 @@
   }
 
   .sidebar-user-info {
-    @apply mt-4 flex items-center justify-center gap-2 rounded-full bg-brand/10 p-1 text-light-100 lg:justify-start lg:p-3 !important;
+    @apply my-8 flex items-center justify-center gap-2 rounded-full border border-light-300 shadow-md p-1 text-light-100 lg:justify-start lg:p-3 !important;
   }
 
   .sidebar-user-avatar {

@@ -14,3 +14,8 @@ export interface Notification {
     created_at: string,
     sent_at: string,
 }
+
+export interface sendMessageToEmailsRequest {
+    recipients: string[];
+    message: string;
+}

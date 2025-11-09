@@ -32,7 +32,7 @@ export const enum DropdownAction {
   HISTORY = "history",
   RENEW = "renew",
   UNSUBSCRIBE = "unsubscribe",
-  MARK_AS_PAID = "mark_as_paid",
+  MARK_AS_PAID = "markAsPaid",
 }
 
 export const actionsDropdownItems = [

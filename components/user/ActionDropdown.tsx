@@ -37,6 +37,7 @@ import SubscriptionHistory from "./SubscriptionHistory";
 const isDisabledAction = (action: DropdownAction, status: SubscriptionStatus) => {
   switch (action) {
     case DropdownAction.EDIT:
+      return status === SubscriptionStatus.CANCELED;
     case DropdownAction.HISTORY:
     case DropdownAction.DETAILS:
       return false;

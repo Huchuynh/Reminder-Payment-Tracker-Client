@@ -19,10 +19,10 @@ export interface SubscriptionBase {
     end_date: string;
     plan: string;
     status: SubscriptionStatus;
-    notes?: string;
-    reminder_frequency?: number;
-    alert_thresholds?: number;
-    reminder_channels?: ReminderChannel[];
+    notes: string;
+    reminder_frequency: number | null;
+    alert_thresholds: number | null;
+    reminder_channels: ReminderChannel[] | null;
 }
 export interface Subscription extends SubscriptionBase {
     id: number;

@@ -52,9 +52,9 @@ const subscriptionFormSchema = () => {
         end_date: z.string(),
         plan: z.string().min(2).max(255),
         notes: z.string().optional(),
-        reminder_frequency: z.number().min(1).optional(),
-        alert_thresholds: z.number().min(1).optional(),
-        reminder_channels: z.array(z.nativeEnum(ReminderChannel)).optional(),
+        reminder_frequency: z.number().min(1).max(168).nullable(),
+        alert_thresholds: z.number().min(1).max(30).nullable(),
+        reminder_channels: z.array(z.nativeEnum(ReminderChannel)).nullable(),
     })
 };
 
@@ -80,9 +80,9 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
             end_date: initialData?.end_date ?? new Date().toISOString().split("T")[0],
             plan: initialData?.plan ?? "",
             notes: initialData?.notes ?? "",
-            reminder_frequency: initialData?.reminder_frequency ?? 24,
+            reminder_frequency: initialData?.reminder_frequency ?? 1,
             alert_thresholds: initialData?.alert_thresholds ?? 1,
-            reminder_channels: initialData?.reminder_channels ?? [],
+            reminder_channels: initialData?.reminder_channels,
         },
     });
 
@@ -120,10 +120,10 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                         end_date: values.end_date,
                         status: initialData.status,
                         plan: values.plan,
-                        notes: values.notes,
-                        reminder_frequency: values.reminder_frequency,
-                        alert_thresholds: values.alert_thresholds,
-                        reminder_channels: values.reminder_channels,
+                        notes: values.notes ?? "",
+                        reminder_frequency: values.reminder_frequency!,
+                        alert_thresholds: values.alert_thresholds!,
+                        reminder_channels: values.reminder_channels ?? [],
                     })
                     : await createSubscription({
                         account_id: currentUser.id,
@@ -132,10 +132,10 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                         end_date: formatDateString(range.to ?? new Date()) ?? "",
                         status: SubscriptionStatus.ACTIVE,
                         plan: values.plan,
-                        notes: values.notes,
-                        reminder_frequency: values.reminder_frequency,
-                        alert_thresholds: values.alert_thresholds,
-                        reminder_channels: values.reminder_channels,
+                        notes: values.notes ?? "",
+                        reminder_frequency: values.reminder_frequency!,
+                        alert_thresholds: values.alert_thresholds!,
+                        reminder_channels: values.reminder_channels ?? [],
                     });
                 toast.success(`Service ${initialData ? "updated" : "created"} successfully.`);
                 router.refresh();
@@ -154,7 +154,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
 
     return (
         <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} >
+            <form onSubmit={form.handleSubmit(onSubmit)} id="subscription-form" >
                 <div className="flex max-h-[800px] w-full flex-col justify-center space-y-6 transition-all lg:h-full lg:space-y-8">
                     {/* <FormField
                         control={form.control}
@@ -179,7 +179,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                             render={({ field }) => (
                                 <FormItem className="w-1/2">
                                     <div className="shad-form-item bg-white">
-                                        <FormLabel className="shad-form-label">Service Name</FormLabel>
+                                        <FormLabel className="shad-form-label">Service Name<span className="text-red-500">*</span></FormLabel>
                                         <FormControl>
                                             <Input
                                                 disabled={initialData?.service.is_base}
@@ -200,7 +200,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                             render={({ field }) => (
                                 <FormItem className="w-1/2">
                                     <div className="shad-form-item bg-white">
-                                        <FormLabel className="shad-form-label">Provider</FormLabel>
+                                        <FormLabel className="shad-form-label">Provider<span className="text-red-500">*</span></FormLabel>
                                         <FormControl>
                                             <Input
                                                 disabled={initialData?.service.is_base}
@@ -218,7 +218,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                     </div>
                     <div className="flex gap-5">
                         <div className="shad-form-item bg-white w-1/2">
-                            <Label className="shad-form-label">Duration</Label>
+                            <Label className="shad-form-label">Duration<span className="text-red-500">*</span></Label>
                             <div className="flex justify-center">
                                 {initialData ? <>
                                     <FormattedDateTime date={initialData.start_date} />
@@ -234,7 +234,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                             render={({ field }) => (
                                 <FormItem className="w-1/2">
                                     <div className="shad-form-item bg-white">
-                                        <FormLabel className="shad-form-label">Plan</FormLabel>
+                                        <FormLabel className="shad-form-label">Plan<span className="text-red-500">*</span></FormLabel>
                                         <FormControl>
                                             <Input
                                                 disabled={initialData?.service.is_base}
@@ -250,6 +250,8 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                             )}
                         />
                     </div>
+
+                    <ReminderSettingsForm control={form.control} />
 
                     <FormField
                         control={form.control}
@@ -271,13 +273,18 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                         )}
                     />
 
-                    <ReminderSettingsForm control={form.control} />
-
                     <div className="flex justify-center w-full">
                         <Button
-                            onClick={() => setIsModalOpen(true)}
+                            onClick={() => {
+                                if (!form.formState.isValid || !range.from || !range.to) {
+                                    toast.error("Please fill all required fields.");
+                                    return;
+                                }
+                                setIsModalOpen(true);
+                            }}
                             className="form-submit-button w-1/5"
                             disabled={isLoading}
+                            type="button"
                         >
                             {initialData ? "Update" : "Create"}
 
@@ -308,7 +315,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                             <Button onClick={() => setIsModalOpen(false)} className="modal-cancel-button" disabled={isLoading}>
                                 Cancel
                             </Button>
-                            <Button type="submit" disabled={isLoading} className="modal-submit-button">
+                            <Button type="submit" form="subscription-form" disabled={isLoading} className="modal-submit-button">
                                 <p className="capitalize">Accept</p>
                                 {isLoading && (
                                     <Image
