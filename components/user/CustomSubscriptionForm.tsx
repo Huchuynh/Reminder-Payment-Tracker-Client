@@ -37,6 +37,7 @@ import { deleteService } from "@/hooks/service/useDeleteService";
 import FormattedDateTime from "./FormattedDateTime";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Label } from "../ui/label";
+import { formatInTimeZone } from "date-fns-tz";
 
 interface SubscriptionFormProps {
     initialData?: Subscription;
@@ -66,8 +67,6 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
         to: undefined,
     });
     const [isLoading, setIsLoading] = useState(false);
-
-    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const formSchema = subscriptionFormSchema();
     const form = useForm<z.infer<typeof formSchema>>({
@@ -116,8 +115,8 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                     ? await updateSubscription(initialData.id, {
                         account_id: currentUser.id,
                         service_id: serviceId,
-                        start_date: values.start_date,
-                        end_date: values.end_date,
+                        start_date: formatDateString(range.from ?? new Date()) ?? "",
+                        end_date: formatDateString(range.to ?? new Date()) ?? "",
                         status: initialData.status,
                         plan: values.plan,
                         notes: values.notes ?? "",
@@ -220,12 +219,13 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                         <div className="shad-form-item bg-white w-1/2">
                             <Label className="shad-form-label">Duration<span className="text-red-500">*</span></Label>
                             <div className="flex justify-center">
-                                {initialData ? <>
-                                    <FormattedDateTime date={initialData.start_date} />
-                                    &nbsp;-&nbsp;
-                                    <FormattedDateTime date={initialData.end_date} />
-                                </>
-                                    : <DateTimeRangePicker mode={dateRangesMode.FORM} onUpdate={({ range }) => setRange(range)} />}
+                                <DateTimeRangePicker
+                                    isDisabled={initialData?.service.is_base}
+                                    initialDateFrom={initialData ? formatInTimeZone(initialData.start_date, "Asia/Ho_Chi_Minh", "yyyy-MM-dd HH:mm:ss") : undefined}
+                                    initialDateTo={initialData ? formatInTimeZone(initialData.end_date, "Asia/Ho_Chi_Minh", "yyyy-MM-dd HH:mm:ss") : undefined}
+                                    mode={dateRangesMode.FORM}
+                                    onUpdate={({ range }) => setRange(range)}
+                                />
                             </div>
                         </div>
                         <FormField
@@ -275,16 +275,15 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
 
                     <div className="flex justify-center w-full">
                         <Button
-                            onClick={() => {
-                                if (!form.formState.isValid || !range.from || !range.to) {
-                                    toast.error("Please fill all required fields.");
-                                    return;
-                                }
-                                setIsModalOpen(true);
-                            }}
+                            // onClick={() => {
+                            //     if (!form.formState.isValid || !range.from || !range.to) {
+                            //         toast.error("Please fill all required fields.");
+                            //         return;
+                            //     }
+                            // }}
                             className="form-submit-button w-1/5"
                             disabled={isLoading}
-                            type="button"
+                            type="submit"
                         >
                             {initialData ? "Update" : "Create"}
 
@@ -300,36 +299,6 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                         </Button>
                     </div>
                 </div>
-                <Dialog open={isModalOpen && form.formState.isValid} onOpenChange={setIsModalOpen}>
-                    <DialogContent className="shad-dialog button">
-                        <DialogHeader className="flex flex-col gap-3">
-                            <DialogTitle className="text-center text-light-100">
-                                Warning
-                            </DialogTitle>
-                            <DialogDescription className="delete-confirmation">
-                                Please verify the duration carefully. The service duration cannot be modified after creation.
-                            </DialogDescription>
-                        </DialogHeader>
-
-                        <DialogFooter className="flex flex-col gap-3 md:flex-row">
-                            <Button onClick={() => setIsModalOpen(false)} className="modal-cancel-button" disabled={isLoading}>
-                                Cancel
-                            </Button>
-                            <Button type="submit" form="subscription-form" disabled={isLoading} className="modal-submit-button">
-                                <p className="capitalize">Accept</p>
-                                {isLoading && (
-                                    <Image
-                                        src="/assets/icons/loader.svg"
-                                        alt="loading"
-                                        width={24}
-                                        height={24}
-                                        className="animate-spin"
-                                    />
-                                )}
-                            </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
             </form>
         </Form >
 

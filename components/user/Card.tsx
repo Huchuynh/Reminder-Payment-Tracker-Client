@@ -5,6 +5,7 @@ import { Subscription, SubscriptionStatus } from "@/models/subscription";
 import Image from "next/image";
 import { servicePlaceholderUrl } from "@/constants";
 import { Badge } from "../ui/badge";
+import { formatInTimeZone } from "date-fns-tz";
 
 const Card = ({ subscription }: { subscription: Subscription }) => {
   return (
@@ -35,9 +36,9 @@ const Card = ({ subscription }: { subscription: Subscription }) => {
         </div>
 
         <div className='flex flex-row'>
-          <FormattedDateTime date={subscription.start_date} className="body-2 text-light-100" />
+          <FormattedDateTime date={formatInTimeZone(subscription.start_date, "Asia/Ho_Chi_Minh", "yyyy-MM-dd HH:mm:ss")} className="body-2 text-light-100" />
           <span className='mx-2'>-</span>
-          <FormattedDateTime date={subscription.end_date} className="body-2 text-light-100" />
+          <FormattedDateTime date={formatInTimeZone(subscription.end_date, "Asia/Ho_Chi_Minh", "yyyy-MM-dd HH:mm:ss")} className="body-2 text-light-100" />
         </div>
 
 

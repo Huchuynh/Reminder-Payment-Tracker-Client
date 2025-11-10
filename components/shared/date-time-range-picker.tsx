@@ -57,6 +57,7 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
   locale = enUS,
   className,
   mode = dateRangesMode.FILTER,
+  isDisabled = false,
 }) => {
   const path = usePathname();
   const searchParams = useSearchParams();
@@ -230,6 +231,7 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
             "w-full sm:w-[300px] justify-start text-left text-[11px] font-normal text-wrap",
             className,
           )}
+          disabled={isDisabled}
         >
           <CalendarIcon className="mr-2 h-4 w-4" />
           {formatDateTime(range.from, locale)}

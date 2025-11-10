@@ -55,7 +55,7 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
     const [isCreateLoading, setCreateLoading] = useState(false);
     const [selectedService, setSelectedService] = useState<Service>(baseServices?.data[0] ?? null);
 
-    const [customerId, setCustomerId] = useState("");
+    const [customerEmail, setCustomerEmail] = useState("");
     const [thirdPartySubscription, setThirdPartySubscription] = useState<any>();
 
     const formSchema = templateSubscriptionFormSchema();
@@ -104,7 +104,7 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
     const handleSearch = async () => {
         setSubmitIsLoading(true);
         try {
-            const response = await thirdPartyServiceApi.getThirdPartyServices(selectedService, customerId);
+            const response = await thirdPartyServiceApi.getThirdPartyServices(selectedService, customerEmail);
             setThirdPartySubscription(response);
             toast.success("Service found!");
         } catch (error: any) {
@@ -146,11 +146,11 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
                     <div className="flex gap-3 w-1/2">
 
                         <div className="shad-form-item w-[550px] bg-white">
-                            <FormLabel className="shad-form-label">Customer ID</FormLabel>
+                            <FormLabel className="shad-form-label">Customer Email</FormLabel>
                             <Input
-                                placeholder="Enter your service ID"
+                                placeholder="Enter your email associated with the service"
                                 className="shad-input"
-                                onChange={(e) => setCustomerId(e.target.value)}
+                                onChange={(e) => setCustomerEmail(e.target.value)}
                             />
                         </div>
                         <Button className='search-button my-auto' onClick={handleSearch} disabled={isSubmitLoading}>

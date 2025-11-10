@@ -152,8 +152,8 @@ const SendNotificationDialog = ({ setIsModalOpen }: SendNotificationDialogProps)
                         <Button onClick={() => setIsModalOpen(false)} className="modal-cancel-button">
                             Cancel
                         </Button>
-                        <Button className="modal-submit-button" type="submit" form='send-notification-form' disabled={isLoading}>
-                            <p className="capitalize">Send</p>
+                        <Button className="bg-primary-admin rounded-full hover:bg-primary-admin !mx-0 h-[52px] w-full flex-1" type="submit" form='send-notification-form' disabled={isLoading}>
+                            <p className="capitalize ">Send</p>
                             {isLoading && (
                                 <Image
                                     src="/assets/icons/loader.svg"

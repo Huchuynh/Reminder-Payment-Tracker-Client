@@ -259,3 +259,10 @@ export const getSubscriptionStatusColor = (status: SubscriptionStatus) => {
       return "bg-light-300 text-light-800";
   }
 }
+
+export const formatCurrency = (value: number, locale = 'vi-VN', currency = 'VND') => {
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+  }).format(value);
+};
