@@ -38,6 +38,7 @@ export const SubscriptionDetails = ({ subscription }: { subscription: Subscripti
         <DetailRow label="Status:" value={subscription.status} />
         <DetailRow label="Duration:" value={`${formatDateTime(subscription.start_date)} - ${formatDateTime(subscription.end_date)}`} />
         <DetailRow label="Plan:" value={subscription.plan} />
+        <DetailRow label="Price:" value={formatCurrency(subscription.price)} />
         <DetailRow label="Notes:" value={subscription.notes} />
       </div>
     </>

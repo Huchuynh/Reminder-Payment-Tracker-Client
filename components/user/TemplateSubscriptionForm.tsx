@@ -85,6 +85,7 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
                 end_date: formatDateString(thirdPartySubscription.end_date ?? new Date().toISOString()),
                 status: thirdPartySubscription.status ?? "active",
                 plan: thirdPartySubscription.plan ?? "",
+                price: thirdPartySubscription.price ?? 0,
                 notes: values.notes ?? "",
                 reminder_frequency: values.reminder_frequency,
                 alert_thresholds: values.alert_thresholds,

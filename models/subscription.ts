@@ -20,6 +20,7 @@ export interface SubscriptionBase {
     plan: string;
     status: SubscriptionStatus;
     notes: string;
+    price: number;
     reminder_frequency: number | null;
     alert_thresholds: number | null;
     reminder_channels: ReminderChannel[] | null;

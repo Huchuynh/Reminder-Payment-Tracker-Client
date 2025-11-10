@@ -52,6 +52,7 @@ const subscriptionFormSchema = () => {
         start_date: z.string(),
         end_date: z.string(),
         plan: z.string().min(2).max(255),
+        price: z.string().regex(/^\d+$/, "Price must be a numeric string"),
         notes: z.string().optional(),
         reminder_frequency: z.number().min(1).max(168).nullable(),
         alert_thresholds: z.number().min(1).max(30).nullable(),
@@ -78,6 +79,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
             start_date: initialData?.start_date ?? new Date().toISOString().split("T")[0],
             end_date: initialData?.end_date ?? new Date().toISOString().split("T")[0],
             plan: initialData?.plan ?? "",
+            price: initialData?.price.toString() ?? "",
             notes: initialData?.notes ?? "",
             reminder_frequency: initialData?.reminder_frequency ?? 1,
             alert_thresholds: initialData?.alert_thresholds ?? 1,
@@ -119,6 +121,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                         end_date: formatDateString(range.to ?? new Date()) ?? "",
                         status: initialData.status,
                         plan: values.plan,
+                        price: Number(values.price),
                         notes: values.notes ?? "",
                         reminder_frequency: values.reminder_frequency!,
                         alert_thresholds: values.alert_thresholds!,
@@ -131,6 +134,7 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                         end_date: formatDateString(range.to ?? new Date()) ?? "",
                         status: SubscriptionStatus.ACTIVE,
                         plan: values.plan,
+                        price: Number(values.price),
                         notes: values.notes ?? "",
                         reminder_frequency: values.reminder_frequency!,
                         alert_thresholds: values.alert_thresholds!,
@@ -250,6 +254,28 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                             )}
                         />
                     </div>
+
+                    <FormField
+                        control={form.control}
+                        name="price"
+                        render={({ field }) => (
+                            <FormItem>
+                                <div className="shad-form-item bg-white">
+                                    <FormLabel className="shad-form-label">Price<span className="text-red-500">*</span></FormLabel>
+                                    <FormControl>
+                                        <Input
+                                            disabled={initialData?.service.is_base}
+                                            placeholder="Enter price"
+                                            className="shad-input"
+                                            {...field}
+                                        />
+                                    </FormControl>
+                                </div>
+
+                                <FormMessage className="shad-form-message" />
+                            </FormItem>
+                        )}
+                    />
 
                     <ReminderSettingsForm control={form.control} />
 

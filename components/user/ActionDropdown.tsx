@@ -33,6 +33,7 @@ import toast from "react-hot-toast";
 import { markAsPaidSubscription } from "@/hooks/subscription/useMarkAsPaidSubscription";
 import { addDays } from "date-fns";
 import SubscriptionHistory from "./SubscriptionHistory";
+import { momoApi } from "@/api/momo";
 
 const isDisabledAction = (action: DropdownAction, status: SubscriptionStatus) => {
   switch (action) {
@@ -75,12 +76,27 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
     setAction(null);
   };
 
+  const handleRenew = async () => {
+    try {
+      const response = await momoApi.createPayment({
+        subscription_id: subscription.id,
+        amount: subscription.price,
+        renewal_date: formatDateString(renewalDate),
+      });
+
+      router.push(response.data);
+    } catch (error: any) {
+      console.log(error);
+      toast.error(error || 'Failed to initiate Momo payment. Please try again.');
+    }
+  };
+
   const handleAction = async () => {
     if (!action) return;
     setIsLoading(true);
 
     const actions = {
-      renew: () => renewSubscription(subscription.id, formatDateString(renewalDate)),
+      renew: () => handleRenew(),
       unsubscribe: () => unsubscribe(subscription.id),
       markAsPaid: () => markAsPaidSubscription(subscription.id),
     };
@@ -88,7 +104,7 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
     try {
       const response = await actions[action.value as keyof typeof actions]();
 
-      toast.success(response.message)
+      toast.success(response?.message ?? `${action.label} completed successfully.`);
       closeAllModels();
     } catch (error: any) {
       console.error("Action failed:", error);
@@ -97,6 +113,7 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
       setIsLoading(false);
     }
   };
+
 
 
   const renderDialogContent = () => {
