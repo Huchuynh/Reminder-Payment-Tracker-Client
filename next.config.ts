@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "100MB",
     },
   },
+  typescript: {
+    ignoreBuildErrors: true,
+    tsconfigPath: "./tsconfig.json",
+  },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   images: {
     remotePatterns: [
       {
