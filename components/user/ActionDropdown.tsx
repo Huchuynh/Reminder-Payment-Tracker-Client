@@ -28,12 +28,13 @@ import { DateTimePicker } from "./DateTimePicker";
 import { Label } from "../ui/label";
 import { renewSubscription } from "@/hooks/subscription/useRenewSubscription";
 import { unsubscribe } from "@/hooks/subscription/useUnsubscribe";
-import { formatDateString } from "@/lib/utils";
+import { formatCurrency, formatDateString } from "@/lib/utils";
 import toast from "react-hot-toast";
 import { markAsPaidSubscription } from "@/hooks/subscription/useMarkAsPaidSubscription";
 import { addDays } from "date-fns";
 import SubscriptionHistory from "./SubscriptionHistory";
 import { momoApi } from "@/api/momo";
+import FormattedDateTime from "./FormattedDateTime";
 
 const isDisplayAction = (action: DropdownAction, status: SubscriptionStatus, isBase: boolean) => {
   switch (action) {
@@ -132,6 +133,8 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
             <div className="flex flex-col gap-4">
               <Label>Renewal Date</Label>
               <DateTimePicker date={renewalDate} onPickerChange={setRenewalDate} minDate={defaultDate} />
+              <Label>Price</Label>
+              <p className="body-1 text-dark-200">{formatCurrency(subscription.price)} VND</p>
             </div>
           )}
           {[DropdownAction.UNSUBSCRIBE, DropdownAction.MARK_AS_PAID].includes(value as DropdownAction) && (
