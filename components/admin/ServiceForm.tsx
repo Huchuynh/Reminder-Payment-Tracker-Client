@@ -23,7 +23,6 @@ import FileUploader from "../shared/FileUploader";
 import { updateService } from "@/hooks/service/useUpdateService";
 import { createService } from "@/hooks/service/useCreateService";
 import { ApiResponse } from "@/models/api";
-import FileUpload from "./FileUpload";
 import { getCurrentUser } from "@/hooks/auth/useGetCurrentUser";
 import Loading from "../shared/Loading";
 import { servicePlaceholderUrl } from "@/constants";
