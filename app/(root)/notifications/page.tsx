@@ -12,7 +12,7 @@ import { onMessageListener } from '@/lib/actions/firebase';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 
-export const queryParams: ApiPagination = {
+const queryParams: ApiPagination = {
     page: 1,
     limit: 10,
 };
