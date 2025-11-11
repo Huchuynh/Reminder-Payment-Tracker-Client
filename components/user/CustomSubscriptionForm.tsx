@@ -54,7 +54,7 @@ const subscriptionFormSchema = () => {
         plan: z.string().min(2).max(255),
         price: z.string().regex(/^\d+$/, "Price must be a numeric string"),
         notes: z.string().optional(),
-        reminder_frequency: z.number().min(1).max(168).nullable(),
+        reminder_frequency: z.number().min(1).max(168).nullable().optional(),
         alert_thresholds: z.number().min(1).max(30).nullable(),
         reminder_channels: z.array(z.nativeEnum(ReminderChannel)).nullable(),
     })
@@ -88,6 +88,10 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
     });
 
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
+        if (!form.formState.isValid || !range.from || !range.to) {
+            toast.error("Please fill all required fields.");
+            return;
+        }
         setIsLoading(true);
 
         try {
@@ -301,12 +305,6 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
 
                     <div className="flex justify-center w-full">
                         <Button
-                            // onClick={() => {
-                            //     if (!form.formState.isValid || !range.from || !range.to) {
-                            //         toast.error("Please fill all required fields.");
-                            //         return;
-                            //     }
-                            // }}
                             className="form-submit-button w-1/5"
                             disabled={isLoading}
                             type="submit"

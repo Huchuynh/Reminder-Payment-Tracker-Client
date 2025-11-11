@@ -35,19 +35,20 @@ import { addDays } from "date-fns";
 import SubscriptionHistory from "./SubscriptionHistory";
 import { momoApi } from "@/api/momo";
 
-const isDisabledAction = (action: DropdownAction, status: SubscriptionStatus) => {
+const isDisplayAction = (action: DropdownAction, status: SubscriptionStatus, isBase: boolean) => {
   switch (action) {
     case DropdownAction.EDIT:
-      return status === SubscriptionStatus.CANCELED;
+      return ![SubscriptionStatus.CANCELED, SubscriptionStatus.PAID].includes(status);
     case DropdownAction.HISTORY:
+      return true;
     case DropdownAction.DETAILS:
-      return false;
+      return true;
     case DropdownAction.RENEW:
-      return status === SubscriptionStatus.CANCELED;
+      return isBase && status !== SubscriptionStatus.CANCELED;
     case DropdownAction.UNSUBSCRIBE:
-      return status === SubscriptionStatus.CANCELED;
+      return ![SubscriptionStatus.CANCELED, SubscriptionStatus.PAID].includes(status);
     case DropdownAction.MARK_AS_PAID:
-      return status !== SubscriptionStatus.EXPIRED;
+      return [SubscriptionStatus.EXPIRED, SubscriptionStatus.EXPIRING].includes(status) && !isBase;
     default:
       return true;
   }
@@ -181,12 +182,11 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           {actionsDropdownItems.map((actionItem) => {
-            const disabled = isDisabledAction(actionItem.value as DropdownAction, subscription.status);
+            const isDisplay = isDisplayAction(actionItem.value as DropdownAction, subscription.status, subscription.service.is_base);
 
-            return <DropdownMenuItem
+            return isDisplay && <DropdownMenuItem
               key={actionItem.value}
               className="shad-dropdown-item"
-              disabled={disabled}
               onClick={() => {
                 setAction(actionItem);
                 if (DropdownAction.EDIT === actionItem.value) {
