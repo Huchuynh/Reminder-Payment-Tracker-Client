@@ -25,7 +25,7 @@ const SubscriptionHistoryPage = ({ subscriptionId }: SubscriptionHistoryProps) =
     const { data: subscriptionHistoryData, isLoading } = useGetSubscriptionHistory(subscriptionId);
 
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 max-h-96 overflow-y-auto pr-2">
             {isLoading ?
                 <Skeleton className="h-40 w-full mb-2" /> :
                 subscriptionHistoryData.data.length > 0 ? subscriptionHistoryData.data.map((history: SubscriptionHistory) => (

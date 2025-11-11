@@ -64,8 +64,8 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
     const router = useRouter();
 
     const [range, setRange] = useState<DateTimeRange>({
-        from: undefined,
-        to: undefined,
+        from: initialData ? new Date(initialData.start_date) : undefined,
+        to: initialData ? new Date(initialData.end_date) : undefined,
     });
     const [isLoading, setIsLoading] = useState(false);
 
@@ -79,19 +79,21 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
             start_date: initialData?.start_date ?? new Date().toISOString().split("T")[0],
             end_date: initialData?.end_date ?? new Date().toISOString().split("T")[0],
             plan: initialData?.plan ?? "",
-            price: initialData?.price.toString() ?? "",
+            price: initialData ? Number(initialData?.price).toString() ?? "" : "",
             notes: initialData?.notes ?? "",
-            reminder_frequency: initialData?.reminder_frequency ?? 1,
-            alert_thresholds: initialData?.alert_thresholds ?? 1,
+            reminder_frequency: initialData?.reminder_frequency ?? 24,
+            alert_thresholds: initialData?.alert_thresholds ?? 7,
             reminder_channels: initialData?.reminder_channels,
         },
     });
 
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
-        if (!form.formState.isValid || !range.from || !range.to) {
-            toast.error("Please fill all required fields.");
-            return;
-        }
+        // if (!form.formState.isValid || !range.from || !range.to) {
+        //     console.log(form.formState.isValid, range.from, range.to);
+
+        //     toast.error("Please fill all required fields.");
+        //     return;
+        // }
         setIsLoading(true);
 
         try {
