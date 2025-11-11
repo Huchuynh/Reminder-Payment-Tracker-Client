@@ -10,14 +10,14 @@ const getServiceApiBaseUrl = (method: string, service: Service) => {
 }
 
 export const thirdPartyServiceApi = {
-    async getThirdPartyServices(service: Service, customer_id: string) {
+    async getThirdPartyServices(service: Service, email: string) {
         try {
-            const baseUrl = getServiceApiBaseUrl(HTTP_METHODS.GET, service);
+            const baseUrl = getServiceApiBaseUrl(HTTP_METHODS.POST, service);
 
             if (!baseUrl) {
                 throw new Error("Service has no API with the specified method.");
             }
-            const response = await axiosInstance.get(`${baseUrl}${customer_id}`);
+            const response = await axiosInstance.post(`${baseUrl}`, { email });
 
             const subscriptionAdapter = SubscriptionAdapterFactory.createAdapter(service.id);
             const normalizedData = subscriptionAdapter.normalizeData(response.data.data);

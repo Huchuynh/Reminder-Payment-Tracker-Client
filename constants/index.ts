@@ -29,8 +29,10 @@ export const navItems = [
 export const enum DropdownAction {
   EDIT = "edit",
   DETAILS = "details",
+  HISTORY = "history",
   RENEW = "renew",
   UNSUBSCRIBE = "unsubscribe",
+  MARK_AS_PAID = "markAsPaid",
 }
 
 export const actionsDropdownItems = [
@@ -45,9 +47,19 @@ export const actionsDropdownItems = [
     value: DropdownAction.DETAILS,
   },
   {
+    label: "History",
+    icon: "/assets/icons/info.svg",
+    value: DropdownAction.HISTORY,
+  },
+  {
     label: "Renew",
     icon: "/assets/icons/share.svg",
     value: DropdownAction.RENEW,
+  },
+  {
+    label: "Mark as Paid",
+    icon: "/assets/icons/download.svg",
+    value: DropdownAction.MARK_AS_PAID,
   },
   {
     label: "Unsubscribe",
@@ -114,7 +126,7 @@ export const serviceStatus = [
   },
   {
     value: 'expired',
-    className: "bg-red text-red-800",
+    className: "bg-red-700 text-white",
   },
   {
     value: 'canceled',
@@ -122,12 +134,12 @@ export const serviceStatus = [
   },
   {
     value: 'expiring',
-    className: "bg-dark-100 text-dark-800",
-  },
-  {
-    value: 'overdue',
     className: "bg-yellow-100 text-yellow-800",
   },
+  {
+    value: 'paid',
+    className: "bg-blue-700 text-white",
+  }
 ]
 
 export const enum dateRangesMode {
@@ -160,8 +172,7 @@ export const PRESETS: Preset[] = [
 
 export const reminder_channels = [
   { label: "Email", value: "email" },
-  { label: "In-App", value: "in_app" },
-  { label: "Push Notification", value: "push" },
+  { label: "Notification", value: "notification" },
 ];
 export const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,

@@ -110,4 +110,5 @@ declare interface DateTimeRangePickerProps {
   locale?: Locale;
   className?: string;
   mode?: dateRangesMode;
+  isDisabled?: boolean;
 }

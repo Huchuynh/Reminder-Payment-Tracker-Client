@@ -28,10 +28,11 @@ import * as React from "react";
 import { DateTimeInput } from "./date-time-input";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { dateRangesMode, PRESETS } from "@/constants";
+import toast from "react-hot-toast";
 
 const formatDateTime = (
   date: Date | undefined,
-  locale: Locale = vi,
+  locale: Locale = enUS,
 ): string => {
   if (!date || !isValid(date)) return "Select date";
   return format(date, "PPP p", { locale });
@@ -53,9 +54,10 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
   initialDateTo,
   onUpdate,
   align = "center",
-  locale = vi,
+  locale = enUS,
   className,
   mode = dateRangesMode.FILTER,
+  isDisabled = false,
 }) => {
   const path = usePathname();
   const searchParams = useSearchParams();
@@ -229,6 +231,7 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
             "w-full sm:w-[300px] justify-start text-left text-[11px] font-normal text-wrap",
             className,
           )}
+          disabled={isDisabled}
         >
           <CalendarIcon className="mr-2 h-4 w-4" />
           {formatDateTime(range.from, locale)}
@@ -257,6 +260,7 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
                   setCalendarMonths([month, addMonths(month, 1)])
                 }
                 className="border rounded-md"
+                disabled={(date) => mode === dateRangesMode.FORM && date < new Date()}
               />
               <Calendar
                 mode="range"
@@ -269,6 +273,7 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
                   setCalendarMonths([subMonths(month, 1), month])
                 }
                 className="border rounded-md"
+                disabled={(date) => mode === dateRangesMode.FORM && date < new Date()}
               />
             </div>
 
@@ -281,6 +286,7 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
                   newRange && setRange(newRange as DateTimeRange)
                 }
                 className="border rounded-md"
+                disabled={(date) => date < new Date()}
               />
             </div>
 
@@ -332,6 +338,21 @@ export const DateTimeRangePicker: React.FC<DateTimeRangePickerProps> = ({
           </Button>
           <Button
             onClick={() => {
+              if (!range.from || !range.to) {
+                toast.error("Please select both start and end dates.");
+                return;
+              }
+
+              if (range.from && range.to && range.from.getTime() === range.to.getTime()) {
+                toast.error("Start and End date cannot be the same.");
+                return;
+              }
+
+              if (range.from && range.to && range.from > range.to) {
+                toast.error("End date must be later than Start date.");
+                return;
+              }
+
               setIsOpen(false);
               mode === dateRangesMode.FILTER ?
                 handleFilterChange({ range })

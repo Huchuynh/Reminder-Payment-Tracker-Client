@@ -11,4 +11,12 @@ export const accountApi = {
             throw error;
         }
     },
+    async getSelectableAccounts() {
+        try {
+            const response = await axiosInstance.get(`${prefix}/selectable`);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
 }

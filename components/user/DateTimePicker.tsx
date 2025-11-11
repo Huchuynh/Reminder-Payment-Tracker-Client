@@ -17,9 +17,10 @@ import { useState } from "react";
 interface Props {
     date: Date,
     onPickerChange: React.Dispatch<React.SetStateAction<Date>>;
+    minDate?: Date;
 }
 
-export function DateTimePicker({ date, onPickerChange }: Props) {
+export function DateTimePicker({ date, onPickerChange, minDate }: Props) {
     // const [date, setDate] = useState<Date>();
     const [isOpen, setIsOpen] = useState(false);
 
@@ -76,6 +77,7 @@ export function DateTimePicker({ date, onPickerChange }: Props) {
                         mode="single"
                         selected={date}
                         onSelect={handleDateSelect}
+                        disabled={(day) => (minDate ? day < minDate : false)}
                         initialFocus
                     />
                     <div className="flex flex-col sm:flex-row sm:h-[300px] divide-y sm:divide-y-0 sm:divide-x">

@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/utils";
+import { formatCurrency, formatDateTime } from "@/lib/utils";
 import React from "react";
 import Image from "next/image";
 import { Subscription } from "@/models/subscription";
@@ -23,7 +23,7 @@ const ImageThumbnail = ({ subscription }: { subscription: Subscription }) => (
   </div>
 );
 
-const DetailRow = ({ label, value }: { label: string; value?: string }) => (
+const DetailRow = ({ label, value }: { label: string; value: string | null }) => (
   <div className="flex">
     <p className="file-details-label text-left">{label}</p>
     <p className="file-details-value text-left">{value}</p>
@@ -38,6 +38,7 @@ export const SubscriptionDetails = ({ subscription }: { subscription: Subscripti
         <DetailRow label="Status:" value={subscription.status} />
         <DetailRow label="Duration:" value={`${formatDateTime(subscription.start_date)} - ${formatDateTime(subscription.end_date)}`} />
         <DetailRow label="Plan:" value={subscription.plan} />
+        <DetailRow label="Price:" value={formatCurrency(subscription.price)} />
         <DetailRow label="Notes:" value={subscription.notes} />
       </div>
     </>
@@ -63,12 +64,13 @@ export const TemplateServiceDetails = ({ service, subscription }: { service: Ser
         </div>
       </div>
       <div className="space-y-4 px-2 pt-2">
-        <DetailRow label="Customer ID:" value={subscription.customer_id} />
+        <DetailRow label="Subscription ID:" value={subscription.subscription_id} />
         <DetailRow label="Customer name:" value={subscription.customer_name} />
         <DetailRow label="Start date:" value={formatDateTime(subscription.start_date)} />
         <DetailRow label="End date:" value={formatDateTime(subscription.end_date)} />
         <DetailRow label="Status:" value={subscription.status} />
         <DetailRow label="Plan:" value={subscription.plan} />
+        <DetailRow label="Price:" value={formatCurrency(subscription.price)} />
       </div>
     </>
   );

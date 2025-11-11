@@ -25,6 +25,7 @@ import { useGetAccountWithSubscription } from '@/hooks/account/useGetAccountWith
 import { getAccountColumns } from './columns';
 import SelectStatusComponent from '@/components/user/SelectStatusComponent';
 import Search from '@/components/user/Search';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const perPage = 5;
 
@@ -49,10 +50,6 @@ const Accounts = () => {
         isLoading,
         mutate
     } = useGetAccountWithSubscription(query);
-
-
-    // const servicesWithMutate = servicesData?.data?.map((service: Service) => ({ ...service, mutate }));
-    // const isDataReady = !!servicesData?.data;
 
     const handleSearch = () => {
         setQuery(buildQueryObject());
@@ -87,18 +84,18 @@ const Accounts = () => {
             </div>
 
             <div className="mt-7 w-full overflow-hidden">
-                <div className={`transition-opacity duration-300 ${isLoading ? 'opacity-0' : 'opacity-100'}`}>
+                {isLoading ? <Skeleton className='h-40 w-full mb-4' /> : <>
                     <DataTable
                         columns={columns}
                         data={accountData?.data ?? []}
                     />
-                </div>
+                    <Pagination
+                        currentPage={accountData?.meta.current_page}
+                        lastPage={accountData?.meta.last_page}
+                        onPageChange={handlePageChange}
+                    />
+                </>}
 
-                <Pagination
-                    currentPage={accountData?.meta.current_page}
-                    lastPage={accountData?.meta.last_page}
-                    onPageChange={handlePageChange}
-                />
 
             </div>
 

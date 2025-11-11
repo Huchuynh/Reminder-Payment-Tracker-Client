@@ -9,6 +9,8 @@ import { Button } from "../ui/button";
 import { logout } from "@/hooks/auth/useLogout";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { Dialog } from "../ui/dialog";
+import SendNotificationDialog from "./SendNotificationDialog";
 
 interface Props {
   full_name: string;
@@ -19,6 +21,8 @@ interface Props {
 const Sidebar = ({ full_name, email, avatar }: Props) => {
   const pathname = usePathname();
   const router = useRouter();
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogout = async () => {
@@ -34,6 +38,7 @@ const Sidebar = ({ full_name, email, avatar }: Props) => {
       setIsLoading(false);
     }
   };
+
   return (
     <div className="admin-sidebar">
       <div>
@@ -79,8 +84,31 @@ const Sidebar = ({ full_name, email, avatar }: Props) => {
               </Link>
             );
           })}
+
+          <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+            <div
+              className="link cursor-pointer"
+              onClick={() => setIsModalOpen(true)}
+            >
+              <div className="relative size-5">
+                <Image
+                  src="/assets/icons/admin/bookmark.svg"
+                  alt="icon"
+                  fill
+                  className='object-contain'
+                />
+              </div>
+
+              <p className="text-dark">
+                Send Notification
+              </p>
+            </div>
+
+            <SendNotificationDialog setIsModalOpen={setIsModalOpen} />
+          </Dialog>
+
         </div>
-      </div>
+      </div >
 
       <div className="user">
         <Image
@@ -116,7 +144,7 @@ const Sidebar = ({ full_name, email, avatar }: Props) => {
       </div>
 
 
-    </div>
+    </div >
   );
 };
 

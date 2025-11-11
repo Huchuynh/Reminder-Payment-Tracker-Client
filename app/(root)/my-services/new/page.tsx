@@ -12,21 +12,21 @@ const NewMyService = () => {
 
     if (isAuthLoading) return <Loading message="Loading current user..." size="lg" />
 
-    return <Tabs defaultValue="custom">
+    return <Tabs defaultValue="templates">
         <h1 className="form-title mb-5">
             Create Service
         </h1>
         <TabsList className="flex justify-center mb-5">
             <div>
-                <TabsTrigger value="custom">Custom</TabsTrigger>
                 <TabsTrigger value="templates">Templates</TabsTrigger>
+                <TabsTrigger value="custom">Custom</TabsTrigger>
             </div>
         </TabsList>
-        <TabsContent value="custom">
-            <CustomSubscriptionForm currentUser={currentUser} />
-        </TabsContent>
         <TabsContent value="templates">
             <TemplateSubscriptionForm currentUser={currentUser} />
+        </TabsContent>
+        <TabsContent value="custom">
+            <CustomSubscriptionForm currentUser={currentUser} />
         </TabsContent>
     </Tabs>
 }

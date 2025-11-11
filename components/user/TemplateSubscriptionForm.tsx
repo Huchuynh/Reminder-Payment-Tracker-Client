@@ -40,9 +40,9 @@ interface TemplateSubscriptionFormProps {
 const templateSubscriptionFormSchema = () => {
     return z.object({
         notes: z.string().optional(),
-        reminder_frequency: z.number().min(1).optional(),
-        alert_threshold: z.array(z.number()).optional(),
-        reminder_channels: z.array(z.nativeEnum(ReminderChannel)).optional(),
+        alert_thresholds: z.number().min(1).max(30).nullable(),
+        reminder_frequency: z.number().min(1).max(168).nullable(),
+        reminder_channels: z.array(z.nativeEnum(ReminderChannel)).optional().nullable(),
     })
 };
 
@@ -55,7 +55,7 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
     const [isCreateLoading, setCreateLoading] = useState(false);
     const [selectedService, setSelectedService] = useState<Service>(baseServices?.data[0] ?? null);
 
-    const [customerId, setCustomerId] = useState("");
+    const [customerEmail, setCustomerEmail] = useState("");
     const [thirdPartySubscription, setThirdPartySubscription] = useState<any>();
 
     const formSchema = templateSubscriptionFormSchema();
@@ -64,8 +64,8 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
         defaultValues: {
             notes: initialData?.notes ?? "",
             reminder_frequency: initialData?.reminder_frequency ?? 24,
-            alert_threshold: initialData?.alert_thresholds ?? [7, 3, 1],
-            reminder_channels: initialData?.reminder_channels ?? [],
+            alert_thresholds: initialData?.alert_thresholds ?? 7,
+            reminder_channels: initialData?.reminder_channels ?? null,
         },
     });
 
@@ -85,9 +85,10 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
                 end_date: formatDateString(thirdPartySubscription.end_date ?? new Date().toISOString()),
                 status: thirdPartySubscription.status ?? "active",
                 plan: thirdPartySubscription.plan ?? "",
+                price: thirdPartySubscription.price ?? 0,
                 notes: values.notes ?? "",
-                reminder_frequency: values.reminder_frequency ?? 24,
-                alert_thresholds: values.alert_threshold ?? [7, 3, 1],
+                reminder_frequency: values.reminder_frequency,
+                alert_thresholds: values.alert_thresholds,
                 reminder_channels: values.reminder_channels ?? [],
             })
             toast.success("Service created successfully!");
@@ -104,9 +105,9 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
     const handleSearch = async () => {
         setSubmitIsLoading(true);
         try {
-            const response = await thirdPartyServiceApi.getThirdPartyServices(selectedService, customerId);
+            const response = await thirdPartyServiceApi.getThirdPartyServices(selectedService, customerEmail);
             setThirdPartySubscription(response);
-            toast.success("Service fetched successfully!");
+            toast.success("Service found!");
         } catch (error: any) {
             toast.error(error?.message || "Failed to create service. Please try again.");
             console.log("Failed to create service:", error);
@@ -120,7 +121,7 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
     }
 
 
-    if (isGetBaseServicesLoading) return <Loading message="Loading template services" size="lg" />
+    if (isGetBaseServicesLoading) return <Loading message="Loading..." size="lg" />
 
     return (
         <Form {...form}>
@@ -146,11 +147,11 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
                     <div className="flex gap-3 w-1/2">
 
                         <div className="shad-form-item w-[550px] bg-white">
-                            <FormLabel className="shad-form-label">Customer ID</FormLabel>
+                            <FormLabel className="shad-form-label">Customer Email</FormLabel>
                             <Input
-                                placeholder="Enter your service ID"
+                                placeholder="Enter your email associated with the service"
                                 className="shad-input"
-                                onChange={(e) => setCustomerId(e.target.value)}
+                                onChange={(e) => setCustomerEmail(e.target.value)}
                             />
                         </div>
                         <Button className='search-button my-auto' onClick={handleSearch} disabled={isSubmitLoading}>
@@ -173,27 +174,29 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
                         <TemplateServiceDetails service={selectedService!} subscription={thirdPartySubscription} />
                     </div>
 
-                    <FormField
-                        control={form.control}
-                        name="notes"
-                        render={({ field }) => (
-                            <FormItem>
-                                <div className="flex flex-col justify-center rounded-xl border border-light-300 px-4 py-1 shadow-drop-1 bg-white w-full mb-5">
-                                    <FormLabel className="shad-form-label">Notes</FormLabel>
-                                    <FormControl>
-                                        <Textarea
-                                            placeholder="Enter additional notes"
-                                            className="shad-input"
-                                            {...field}
-                                        />
-                                    </FormControl>
-                                    <FormMessage className="shad-form-message" />
-                                </div>
-                            </FormItem>
-                        )}
-                    />
+                    <div className="flex flex-col gap-8">
+                        <ReminderSettingsForm control={form.control} />
 
-                    <ReminderSettingsForm control={form.control} />
+                        <FormField
+                            control={form.control}
+                            name="notes"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <div className="flex flex-col justify-center rounded-xl border border-light-300 px-4 py-1 shadow-drop-1 bg-white w-full mb-5">
+                                        <FormLabel className="shad-form-label">Notes</FormLabel>
+                                        <FormControl>
+                                            <Textarea
+                                                placeholder="Enter additional notes"
+                                                className="shad-input"
+                                                {...field}
+                                            />
+                                        </FormControl>
+                                        <FormMessage className="shad-form-message" />
+                                    </div>
+                                </FormItem>
+                            )}
+                        />
+                    </div>
                 </>}
 
                 <div className="flex justify-center w-full mt-5">

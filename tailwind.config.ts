@@ -8,6 +8,14 @@ const config: Config = {
 		"./components/**/*.{js,ts,jsx,tsx,mdx}",
 		"./app/**/*.{js,ts,jsx,tsx,mdx}",
 	],
+	safelist: [
+		'bg-green-100', 'text-green-800',
+		'bg-red-700', 'text-white',
+		'bg-light-100', 'text-light-800',
+		'bg-yellow-100', 'text-yellow-800',
+		'bg-blue-700', 'text-white',
+		'bg-gray-100', 'text-gray-800',
+	],
 	theme: {
 		extend: {
 			colors: {

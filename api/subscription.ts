@@ -40,6 +40,15 @@ export const subscriptionApi = {
         }
     },
 
+    async markAsPaidSubscription(id: number) {
+        try {
+            const response = await axiosInstance.post(`${prefix}/${id}/mark-as-paid`);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
     async getSubscription(id: number) {
         try {
             const response = await axiosInstance.get(`${prefix}/${id}`);
@@ -56,5 +65,14 @@ export const subscriptionApi = {
         } catch (error) {
             throw error;
         }
-    }
+    },
+
+    async getSubscriptionHistoryById(id: number) {
+        try {
+            const response = await axiosInstance.get(`${prefix}/${id}/history`);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
 };

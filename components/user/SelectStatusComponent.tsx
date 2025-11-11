@@ -11,6 +11,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { serviceStatus } from "@/constants";
 import { Badge } from "../ui/badge";
 import { SubscriptionStatus } from "@/models/subscription";
+import { getSubscriptionStatusColor } from "@/lib/utils";
 
 const SelectStatusComponent = () => {
     const path = usePathname();
@@ -38,7 +39,8 @@ const SelectStatusComponent = () => {
                     >
                         <Badge
                             variant="secondary"
-                            className={status.className}>
+                            className={getSubscriptionStatusColor(status.value as SubscriptionStatus) + " hover:" + getSubscriptionStatusColor(status.value as SubscriptionStatus)}
+                        >
                             {status.value}
                         </Badge>
                     </SelectItem>

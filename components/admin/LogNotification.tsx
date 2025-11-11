@@ -33,14 +33,15 @@ const LogNotification = () => {
     const showLoadMore = totalNotifications > notificationList.length;
     const loadingMore = isValidating && notificationList.length > 0;
 
+
     return (
         <section className="dashboard-recent-files">
             <h2 className="h3 xl:h2 text-light-100 mb-5">Recent Reminders Sent</h2>
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 max-h-[500px] overflow-y-auto pr-2">
                 {isLoading ?
                     <Skeleton className="h-10 w-full mb-2" /> :
                     notificationList.length > 0 ? notificationList.map((notification: Notification) => (
-                        <div key={notification.id} className="relative pl-8">
+                        <div key={notification.id + notification.notification_data.service_name} className="relative pl-8">
                             <div className="absolute left-0 top-2 size-3 bg-blue-700 rounded-full" />
                             <div className="flex justify-between">
                                 <p className="text-sm text-gray-500">
@@ -54,6 +55,7 @@ const LogNotification = () => {
                     )) : (
                         <p className="empty-list">No notifications found</p>
                     )}
+
 
                 {showLoadMore && (
                     <div className='flex justify-center mt-5' ref={ref}>

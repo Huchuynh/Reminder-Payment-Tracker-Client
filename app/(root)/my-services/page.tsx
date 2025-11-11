@@ -107,8 +107,8 @@ const MyServices = () => {
                     <ServiceSkelonton number={perPage} />
                     : subscriptionList.length > 0 ? (
                         <section className="file-list">
-                            {subscriptionList.map((subscription: Subscription) => (
-                                <Card key={subscription.id} subscription={subscription} />
+                            {subscriptionList.map((subscription: Subscription, index: number) => (
+                                <Card key={subscription.id + subscription.service.name + index} subscription={subscription} />
                             ))}
                         </section>
                     ) : (

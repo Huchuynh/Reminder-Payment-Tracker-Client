@@ -12,6 +12,7 @@ import { getSubscriptionStatusColor } from '@/lib/utils';
 import { Subscription, SubscriptionStatus } from '@/models/subscription';
 import FormattedDateTime from '@/components/user/FormattedDateTime';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
 
 export const getLinkedServiceColumns = (onSendReminderClick: (subscription: Subscription) => void): ColumnDef<Partial<Subscription>>[] => [
     {
@@ -75,9 +76,9 @@ export const getLinkedServiceColumns = (onSendReminderClick: (subscription: Subs
         cell: ({ row }: { row: any }) => {
             const subscription = row.original;
             return (
-                <span className={getSubscriptionStatusColor(subscription.status)}>
+                <Badge variant="secondary" className={getSubscriptionStatusColor(subscription.status as SubscriptionStatus) + " hover:" + getSubscriptionStatusColor(subscription.status as SubscriptionStatus)}>
                     {subscription.status}
-                </span>
+                </Badge>
             );
         }
     },
@@ -86,7 +87,7 @@ export const getLinkedServiceColumns = (onSendReminderClick: (subscription: Subs
         header: 'Actions',
         cell: ({ row }: { row: any }) => {
             const subscription = row.original;
-            return [SubscriptionStatus.EXPIRED, SubscriptionStatus.EXPIRING, SubscriptionStatus.OVERDUE].includes(subscription.status) && (
+            return [SubscriptionStatus.EXPIRED, SubscriptionStatus.EXPIRING].includes(subscription.status) && (
                 <Button size="sm" variant="outline" onClick={() => onSendReminderClick(subscription)}>
                     <Image
                         src="/assets/icons/download.svg"

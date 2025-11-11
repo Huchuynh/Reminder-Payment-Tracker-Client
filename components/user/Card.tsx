@@ -1,10 +1,11 @@
 import { getSubscriptionStatusColor } from "@/lib/utils";
 import FormattedDateTime from "./FormattedDateTime";
 import ActionDropdown from "./ActionDropdown";
-import { Subscription } from "@/models/subscription";
+import { Subscription, SubscriptionStatus } from "@/models/subscription";
 import Image from "next/image";
 import { servicePlaceholderUrl } from "@/constants";
 import { Badge } from "../ui/badge";
+import { formatInTimeZone } from "date-fns-tz";
 
 const Card = ({ subscription }: { subscription: Subscription }) => {
   return (
@@ -28,16 +29,16 @@ const Card = ({ subscription }: { subscription: Subscription }) => {
           <p className="subtitle-2 line-clamp-1">{subscription.service.name}</p>
           <Badge
             variant="secondary"
-            className={getSubscriptionStatusColor(subscription.status)}
+            className={getSubscriptionStatusColor(subscription.status as SubscriptionStatus) + " hover:" + getSubscriptionStatusColor(subscription.status as SubscriptionStatus)}
           >
             {subscription.status}
           </Badge>
         </div>
 
         <div className='flex flex-row'>
-          <FormattedDateTime date={subscription.start_date} className="body-2 text-light-100" />
+          <FormattedDateTime date={formatInTimeZone(subscription.start_date, "Asia/Ho_Chi_Minh", "yyyy-MM-dd HH:mm:ss")} className="body-2 text-light-100" />
           <span className='mx-2'>-</span>
-          <FormattedDateTime date={subscription.end_date} className="body-2 text-light-100" />
+          <FormattedDateTime date={formatInTimeZone(subscription.end_date, "Asia/Ho_Chi_Minh", "yyyy-MM-dd HH:mm:ss")} className="body-2 text-light-100" />
         </div>
 
 

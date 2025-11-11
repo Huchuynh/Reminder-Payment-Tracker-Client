@@ -19,31 +19,39 @@ import { getServiceColumns } from './columns';
 import toast from 'react-hot-toast';
 import { getAllServices } from '@/hooks/service/useGetServiceList';
 import { deleteService } from '@/hooks/service/useDeleteService';
+import { useSearchParams } from 'next/navigation';
+import Search from '@/components/user/Search';
+import Sort from '@/components/user/Sort';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const perPage = 5;
 
 const Services = () => {
-    const [query, setQuery] = useState<ApiPagination>({ page: 1, limit: 5, sort_by: 'created_at', sort_order: 'desc', search: '' });
-    const { data: servicesData, isLoading, mutate } = getAllServices(query);
+    const searchParams = useSearchParams();
 
-    const [searchInput, setSearchInput] = useState('');
-    const [pendingSortBy, setPendingSortBy] = useState(query.sort_by);
-    const [pendingSortOrder, setPendingSortOrder] = useState(query.sort_order);
+    const buildQueryObject = () => {
+        const params = new URLSearchParams(searchParams);
+        const sortBy = params.get('sort')?.toString().split("-")[0] ?? 'created_at';
+        const sortOrder = params.get('sort')?.toString().split("-")[1] ?? 'desc';
+
+        return {
+            page: 1,
+            limit: perPage,
+            search: params.get('search')?.toString() ?? '',
+            sort_by: sortBy,
+            sort_order: sortOrder,
+        };
+    };
+
+    const [query, setQuery] = useState<ApiPagination>(buildQueryObject());
+    const { data: servicesData, isLoading, mutate } = getAllServices(query);
 
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [selectedService, setSelectedService] = useState<Service | null>(null);
 
-    // if (isLoading) return <Loading />;
-
-    const servicesWithMutate = servicesData?.data?.map((service: Service) => ({ ...service, mutate }));
-    const isDataReady = !!servicesData?.data;
-
     const handleSearch = () => {
-        setQuery({
-            ...query,
-            search: searchInput,
-            sort_by: pendingSortBy,
-            sort_order: pendingSortOrder,
-            page: 1,
-        })
+        setQuery(buildQueryObject());
+        mutate();
     }
 
     const handlePageChange = (page: number) => {
@@ -87,33 +95,8 @@ const Services = () => {
                 </Button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-                <Input
-                    placeholder="Search by name or provider..."
-                    value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
-                    className="max-w-sm"
-                />
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button size="sm" variant="outline">
-                            Sort By: {pendingSortBy === 'created_at' ? 'Created At' : 'Updated At'} {pendingSortOrder === 'asc' ? '↑' : '↓'}
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start">
-                        <DropdownMenuItem onClick={() => { setPendingSortBy('created_at'); setPendingSortOrder('asc'); }}>
-                            Created At ↑
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => { setPendingSortBy('created_at'); setPendingSortOrder('desc'); }}>
-                            Created At ↓
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => { setPendingSortBy('updated_at'); setPendingSortOrder('asc'); }}>
-                            Updated At ↑
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => { setPendingSortBy('updated_at'); setPendingSortOrder('desc'); }}>
-                            Updated At ↓
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <Search />
+                <Sort />
 
                 <Button
                     className='bg-primary-admin'
@@ -125,19 +108,17 @@ const Services = () => {
             </div>
 
             <div className="mt-7 w-full overflow-hidden">
-                <div className={`transition-opacity duration-300 ${isLoading ? 'opacity-0' : 'opacity-100'}`}>
+                {isLoading ? <Skeleton className='h-40 w-full mb-4' /> : <>
                     <DataTable
                         columns={columns}
-                        data={isDataReady ? servicesWithMutate : Array.from({ length: query.limit }, (_, i) => ({ id: i, name: '', provider: '', icon: '' }))}
+                        data={servicesData?.data ?? []}
                     />
-                </div>
-
-                <Pagination
-                    currentPage={servicesData?.meta.current_page}
-                    lastPage={servicesData?.meta.last_page}
-                    onPageChange={handlePageChange}
-                />
-
+                    <Pagination
+                        currentPage={servicesData?.meta.current_page}
+                        lastPage={servicesData?.meta.last_page}
+                        onPageChange={handlePageChange}
+                    />
+                </>}
             </div>
 
             <ConfirmDialog

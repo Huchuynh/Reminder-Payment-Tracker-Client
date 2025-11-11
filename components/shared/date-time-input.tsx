@@ -64,11 +64,12 @@ export const DateTimeInput: React.FC<DateTimeInputProps> = ({
     <div className={cn("flex flex-col space-y-1", className)}>
       {label && <span className="text-xs text-muted-foreground">{label}</span>}
       <div className="flex flex-col sm:flex-row gap-2">
-        <DateInput
+        {/* <DateInput
           value={date}
           onChange={handleDateChange}
           disabled={disabled}
-        />
+          
+        /> */}
         <TimeInput
           value={date}
           onChange={handleTimeChange}

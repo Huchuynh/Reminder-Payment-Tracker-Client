@@ -52,6 +52,7 @@ export function CustomPagination({ currentPage, lastPage, onPageChange }: Custom
                         <PaginationItem key={idx}>
                             <PaginationLink>
                                 <Button
+                                    className='bg-primary-admin hover:bg-primary-admin rounded-full'
                                     variant={page === currentPage ? 'default' : 'outline'}
                                     onClick={() => onPageChange(page as number)}
                                 >
