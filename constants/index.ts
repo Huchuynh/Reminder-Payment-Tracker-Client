@@ -1,3 +1,5 @@
+import { RevenueFilter } from "@/models/statistic";
+
 export const navItems = [
   {
     name: "Dashboard",
@@ -183,3 +185,8 @@ export const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
 };
+
+export const revenuePeriods = [
+  { label: "This Month", value: RevenueFilter.THIS_MONTH },
+  { label: "Last Month", value: RevenueFilter.LAST_MONTH },
+]
