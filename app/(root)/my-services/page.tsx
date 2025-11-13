@@ -14,7 +14,7 @@ import Search from '@/components/user/Search'
 import { useInView } from 'react-intersection-observer';
 import Card from '@/components/user/Card'
 import { useGetSubscriptionList } from '@/hooks/subscription/useGetSubscriptionList'
-import { dateRangesMode } from '@/constants'
+import { dateRangesMode, serviceStatus } from '@/constants'
 import { useSearchParams } from 'next/navigation'
 import ServiceSkelonton from '@/components/user/ServiceSkelonton'
 

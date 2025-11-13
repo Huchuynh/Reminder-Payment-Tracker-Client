@@ -5,6 +5,8 @@ export interface Account {
     phone?: string;
     avatar?: string;
     role: string;
+    is_active: boolean;
+    last_active_at: string;
     created_at: string;
     updated_at: string;
 }

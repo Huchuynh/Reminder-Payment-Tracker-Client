@@ -1,7 +1,7 @@
 "use client"
 
 import { TrendingUp } from "lucide-react"
-import { CartesianGrid, LabelList, Line, LineChart, XAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, XAxis } from "recharts"
 
 import {
     Card,
@@ -44,40 +44,33 @@ export function RevenueChart({ params }: { params: RevenueStatisticRequest }) {
         <Card className="w-full">
             <CardHeader>
                 <CardTitle>Revenue Statistic By Service</CardTitle>
-                <CardDescription>{`from ${statisticData?.data[0].date} to ${statisticData?.data[statisticData.data.length - 1].date}`}</CardDescription>
+                <CardDescription>{`from ${statisticData?.data[0].period} to ${statisticData?.data[statisticData.data.length - 1].period}`}</CardDescription>
             </CardHeader>
             <CardContent>
                 <ChartContainer config={chartConfig} className="max-h-80 w-full">
-                    <LineChart
+                    <BarChart
                         accessibilityLayer
                         data={statisticData?.data}
                         margin={{ top: 20, right: 30, left: 20, bottom: 80 }}
                     >
-                        <CartesianGrid vertical={false} />
+                        <CartesianGrid vertical={true} />
                         <XAxis
-                            dataKey="date"
+                            dataKey="period"
                             tickLine={false}
                             axisLine={false}
-                            tickMargin={20}
+                            tickMargin={16}
                             angle={-45}
                             textAnchor="end"
-                            interval={2}
+                            interval={0}
                         />
                         <ChartTooltip
                             cursor={false}
                             content={<ChartTooltipContent indicator="line" />}
                         />
-                        <Line
+                        <Bar
                             dataKey="total"
-                            type="natural"
-                            stroke="#25388C"
-                            strokeWidth={2}
-                            dot={{
-                                fill: "#25388C",
-                            }}
-                            activeDot={{
-                                r: 6,
-                            }}
+                            fill="#25388C"
+                            radius={8}
                         >
                             <LabelList
                                 position="top"
@@ -86,13 +79,13 @@ export function RevenueChart({ params }: { params: RevenueStatisticRequest }) {
                                 fontSize={12}
                                 formatter={(value: number) => formatCurrency(value)}
                             />
-                        </Line>
-                    </LineChart>
+                        </Bar>
+                    </BarChart>
                 </ChartContainer>
             </CardContent>
             <CardFooter className="flex-col items-start gap-2 text-sm">
                 <div className="text-muted-foreground leading-none">
-                    Showing revenue statistic {`from ${statisticData?.data[0].date} to ${statisticData?.data[statisticData.data.length - 1].date}`}
+                    Showing revenue statistic {`from ${statisticData?.data[0].period} to ${statisticData?.data[statisticData.data.length - 1].period}`}
                 </div>
             </CardFooter>
         </Card>

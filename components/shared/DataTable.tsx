@@ -18,11 +18,11 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { Button } from "../ui/button"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
-    data: TData[]
+    data: TData[],
 }
 
 export function DataTable<TData, TValue>({
@@ -30,7 +30,6 @@ export function DataTable<TData, TValue>({
     data,
 }: DataTableProps<TData, TValue>) {
     const [sorting, setSorting] = useState<SortingState>([])
-
 
     const table = useReactTable({
         data,
@@ -42,6 +41,7 @@ export function DataTable<TData, TValue>({
             sorting,
         },
     })
+
 
     return (<div className="overflow-hidden rounded-md mb-3">
         <Table>

@@ -8,10 +8,9 @@ import Loading from "@/components/shared/Loading";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { dateRangesMode, revenuePeriods } from "@/constants";
 import { getBaseServices } from "@/hooks/service/useGetBaseServices";
 import { Service } from "@/models/service";
-import { RevenueFilter, RevenueStatisticRequest } from "@/models/statistic";
+import { RevenueStatisticRequest } from "@/models/statistic";
 import { addDays, set } from "date-fns";
 import { formatInTimeZone } from "date-fns-tz";
 import React, { useEffect, useState } from "react";
@@ -21,11 +20,11 @@ const Page = () => {
     const { data: baseServices, isLoading: isGetBaseServicesLoading } = getBaseServices();
 
     const [selectedService, setSelectedService] = useState<number>();
-    const [selectedFilter, setSelectedFilter] = useState<string>(revenuePeriods[0].value);
+    const [selectedFilter, setSelectedFilter] = useState<string>("month");
     const [params, setParams] = useState<RevenueStatisticRequest>({
-        filter: RevenueFilter.THIS_MONTH,
-        from: null,
-        to: null,
+        type: "month",
+        start_date: "",
+        end_date: "",
         service_id: 0,
     });
 
@@ -46,15 +45,15 @@ const Page = () => {
     }
 
     const handleSelectFilter = (value: string) => {
-        setSelectedFilter(value as RevenueFilter);
+        setSelectedFilter(value);
     }
 
     const handleShowStatistic = () => {
         setParams({
-            filter: selectedFilter === "custom" ? null : selectedFilter as RevenueFilter,
+            type: selectedFilter,
             service_id: selectedService!,
-            from: selectedFilter === "custom" ? formatInTimeZone(date?.from!, "Asia/Ho_Chi_Minh", 'yyyy-MM-dd') : null,
-            to: selectedFilter === "custom" ? formatInTimeZone(date?.to!, "Asia/Ho_Chi_Minh", 'yyyy-MM-dd') : null,
+            start_date: formatInTimeZone(date?.from!, "Asia/Ho_Chi_Minh", 'yyyy-MM-dd'),
+            end_date: formatInTimeZone(date?.to!, "Asia/Ho_Chi_Minh", 'yyyy-MM-dd'),
         })
     }
 
@@ -80,28 +79,24 @@ const Page = () => {
             </div>
 
             <div className="flex gap-5 items-center">
-                <Label>Filter:</Label>
+                <Label>Type:</Label>
                 <Select
-                    defaultValue={revenuePeriods[0].value}
+                    defaultValue="month"
                     onValueChange={handleSelectFilter}
                 >
                     <SelectTrigger className="sort-select">
-                        <SelectValue placeholder="Select period" />
+                        <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
                     <SelectContent className="sort-select-content">
-                        {revenuePeriods.map((period) =>
-                            <SelectItem key={period.value} value={period.value} className="shad-select-item">{period.label}</SelectItem>
-                        )}
-                        <SelectItem key="custom" value="custom" className="shad-select-item">Custom</SelectItem>
+                        <SelectItem value="month" className="shad-select-item">Month</SelectItem>
+                        <SelectItem value="day" className="shad-select-item">Day</SelectItem>
                     </SelectContent>
                 </Select>
-                {
-                    selectedFilter === "custom" && <DatePickerWithRange
-                        date={date}
-                        setDate={setDate}
-                        className="shad-no-focus h-11 w-full rounded-[8px] border-transparent bg-white !shadow-sm sm:w-[400px]"
-                    />
-                }
+                <DatePickerWithRange
+                    date={date}
+                    setDate={setDate}
+                    className="shad-no-focus h-11 w-full rounded-[8px] border-transparent bg-white !shadow-sm sm:w-[400px]"
+                />
             </div>
 
             <Button className="bg-primary-admin hover:bg-primary-admin/80" onClick={handleShowStatistic}>Show</Button>
@@ -114,8 +109,8 @@ const Page = () => {
                 to: range.to!.toISOString().slice(0, 19).replace('T', ' ')
             }} /> */}
         {/* <div className="w-1/2">
-            <LogNotification />
         </div> */}
+        <LogNotification />
     </div>;
 };
 export default Page;
