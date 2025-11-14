@@ -17,12 +17,14 @@ import {
 interface DatePickerWithRangeProps {
     date?: DateRange
     setDate?: (date: DateRange | undefined) => void
+    filterByType?: string
     className?: string
 }
 
 export function DatePickerWithRange({
     date,
     setDate,
+    filterByType,
     className,
 }: DatePickerWithRangeProps) {
     return (
@@ -60,9 +62,12 @@ export function DatePickerWithRange({
                         selected={date}
                         onSelect={setDate}
                         numberOfMonths={2}
-                        disabled={(date) =>
-                            date > addDays(new Date(), 0)
-                        }
+                        disabled={(date) => {
+                            const isFuture = date > addDays(new Date(), 0)
+                            const isInAMonthAgo = date < addDays(new Date(), -30)
+                            if (filterByType === "day") return isFuture || isInAMonthAgo
+                            return isFuture
+                        }}
                     />
                 </PopoverContent>
             </Popover>

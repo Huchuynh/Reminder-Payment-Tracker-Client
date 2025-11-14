@@ -43,7 +43,7 @@ export function RevenueChart({ params }: { params: RevenueStatisticRequest }) {
     return (
         <Card className="w-full">
             <CardHeader>
-                <CardTitle>Revenue Statistic By Service</CardTitle>
+                <CardTitle>Revenue Statistic By Period</CardTitle>
                 <CardDescription>{`from ${statisticData?.data[0].period} to ${statisticData?.data[statisticData.data.length - 1].period}`}</CardDescription>
             </CardHeader>
             <CardContent>
@@ -51,7 +51,7 @@ export function RevenueChart({ params }: { params: RevenueStatisticRequest }) {
                     <BarChart
                         accessibilityLayer
                         data={statisticData?.data}
-                        margin={{ top: 20, right: 30, left: 20, bottom: 80 }}
+                        margin={{ top: 20, right: 40, left: 40, bottom: 80 }}
                     >
                         <CartesianGrid vertical={true} />
                         <XAxis
@@ -74,7 +74,7 @@ export function RevenueChart({ params }: { params: RevenueStatisticRequest }) {
                         >
                             <LabelList
                                 position="top"
-                                offset={12}
+                                offset={40}
                                 className="fill-foreground"
                                 fontSize={12}
                                 formatter={(value: number) => formatCurrency(value)}
@@ -83,11 +83,11 @@ export function RevenueChart({ params }: { params: RevenueStatisticRequest }) {
                     </BarChart>
                 </ChartContainer>
             </CardContent>
-            <CardFooter className="flex-col items-start gap-2 text-sm">
+            {/* <CardFooter className="flex-col items-start gap-2 text-sm">
                 <div className="text-muted-foreground leading-none">
-                    Showing revenue statistic {`from ${statisticData?.data[0].period} to ${statisticData?.data[statisticData.data.length - 1].period}`}
+                    Showing revenue statistic by period {`from ${statisticData?.data[0].period} to ${statisticData?.data[statisticData.data.length - 1].period}`}
                 </div>
-            </CardFooter>
+            </CardFooter> */}
         </Card>
     )
 }

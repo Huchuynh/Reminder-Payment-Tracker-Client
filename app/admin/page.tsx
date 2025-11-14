@@ -2,8 +2,8 @@
 import LogNotification from "@/components/admin/LogNotification";
 import RenewCancelChart from "@/components/admin/RenewCancelChart";
 import { RevenueChart } from "@/components/admin/RevenueChart";
+import { TopServiceRevenueChart } from "@/components/admin/TopServiceRevenueChart";
 import { DatePickerWithRange } from "@/components/shared/date-range-picker";
-import { DateTimeRangePicker } from "@/components/shared/date-time-range-picker";
 import Loading from "@/components/shared/Loading";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -15,6 +15,7 @@ import { addDays, set } from "date-fns";
 import { formatInTimeZone } from "date-fns-tz";
 import React, { useEffect, useState } from "react";
 import { DateRange } from "react-day-picker";
+import toast from "react-hot-toast";
 
 const Page = () => {
     const { data: baseServices, isLoading: isGetBaseServicesLoading } = getBaseServices();
@@ -33,7 +34,6 @@ const Page = () => {
         to: new Date(),
     })
 
-
     useEffect(() => {
         if (!isGetBaseServicesLoading && baseServices && baseServices.data.length > 0) {
             setSelectedService(baseServices.data[0].id);
@@ -46,9 +46,15 @@ const Page = () => {
 
     const handleSelectFilter = (value: string) => {
         setSelectedFilter(value);
+        setDate(undefined);
     }
 
     const handleShowStatistic = () => {
+        if (date?.from == undefined || date?.to == undefined) {
+            toast.error("Please select date range");
+            return;
+        };
+
         setParams({
             type: selectedFilter,
             service_id: selectedService!,
@@ -92,22 +98,31 @@ const Page = () => {
                         <SelectItem value="day" className="shad-select-item">Day</SelectItem>
                     </SelectContent>
                 </Select>
+            </div>
+
+            <div className="flex gap-5 items-center">
+                <Label>Date Range:</Label>
                 <DatePickerWithRange
                     date={date}
                     setDate={setDate}
-                    className="shad-no-focus h-11 w-full rounded-[8px] border-transparent bg-white !shadow-sm sm:w-[400px]"
+                    filterByType={selectedFilter}
+                    className="shad-no-focus h-11 w-full rounded-[8px] border-transparent bg-white !shadow-sm sm:w-auto"
                 />
             </div>
 
             <Button className="bg-primary-admin hover:bg-primary-admin/80" onClick={handleShowStatistic}>Show</Button>
         </div>
 
-        <RevenueChart params={params} />
-        {/* <RenewCancelChart params={{
-                service_id: selectedService,
-                from: range.from!.toISOString().slice(0, 19).replace('T', ' '),
-                to: range.to!.toISOString().slice(0, 19).replace('T', ' ')
-            }} /> */}
+        <div className="flex flex-col lg:flex-row gap-5">
+            <TopServiceRevenueChart params={{
+                start_date: params.start_date,
+                end_date: params.end_date,
+            }} />
+
+            <RevenueChart params={params} />
+        </div>
+
+        <RenewCancelChart params={params} />
         {/* <div className="w-1/2">
         </div> */}
         <LogNotification />

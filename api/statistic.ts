@@ -4,7 +4,7 @@ import { RenewCancelStatisticRequest, RevenueStatisticRequest } from "@/models/s
 const prefix = '/admin/statistics';
 
 export const statisticApi = {
-    async getRenewCancelStatistic(params: RenewCancelStatisticRequest) {
+    async getRenewCancelStatistic(params: RevenueStatisticRequest) {
         try {
             const response = await axiosInstance.get(`${prefix}/renew-cancel`, { params });
             return response.data;
@@ -19,5 +19,13 @@ export const statisticApi = {
         } catch (error) {
             throw error;
         }
-    }
+    },
+    async getTopServiceRevenueStatistic(params: Partial<RevenueStatisticRequest>) {
+        try {
+            const response = await axiosInstance.get(`${prefix}/top-service/revenue`, { params });
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
 }
