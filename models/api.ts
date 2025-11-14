@@ -23,5 +23,6 @@ export interface SubscriptionsApiPagination extends ApiPagination {
 }
 
 export interface AccountApiPagination extends ApiPagination {
-    status: SubscriptionStatus;
+    is_active: number;
+    inactive_days?: number;
 }

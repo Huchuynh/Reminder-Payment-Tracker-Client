@@ -142,6 +142,24 @@ export const serviceStatus = [
   }
 ]
 
+export const accountStatus = [
+  {
+    value: 'active',
+    className: "bg-green-100 text-green-800",
+  },
+  {
+    value: 'inactive',
+    className: "bg-red-700 text-white",
+  }
+]
+
+export const lastActiveOptions = [
+  { label: "Over 7 days ago", value: "7" },
+  { label: "Over 1 month ago", value: "30" },
+  { label: "Over 3 months ago", value: "90" },
+  { label: "Over 6 months ago", value: "180" },
+]
+
 export const enum dateRangesMode {
   FILTER = "filter",
   FORM = "form",

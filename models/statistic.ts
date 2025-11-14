@@ -11,3 +11,11 @@ export interface RenewCancelStatisticRequest {
     to: string;
     service_id: number;
 }
+
+
+export interface RevenueStatisticRequest {
+    type: string;
+    start_date: string;
+    end_date: string;
+    service_id: number;
+}

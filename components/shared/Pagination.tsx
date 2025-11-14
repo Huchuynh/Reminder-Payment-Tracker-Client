@@ -20,7 +20,6 @@ interface CustomPaginationProps {
 export function CustomPagination({ currentPage, lastPage, onPageChange }: CustomPaginationProps) {
     const pages: (number | 'ellipsis')[] = [];
 
-    // Hiển thị các trang: 1 ... current-1, current, current+1 ... last
     for (let i = 1; i <= lastPage; i++) {
         if (i === 1 || i === lastPage || Math.abs(i - currentPage) <= 1) {
             pages.push(i);
@@ -31,7 +30,7 @@ export function CustomPagination({ currentPage, lastPage, onPageChange }: Custom
 
     return (
         <Pagination>
-            <PaginationContent>
+            <PaginationContent className='gap-2'>
                 {/* Previous */}
                 <PaginationItem>
                     <PaginationPrevious
@@ -52,7 +51,7 @@ export function CustomPagination({ currentPage, lastPage, onPageChange }: Custom
                         <PaginationItem key={idx}>
                             <PaginationLink>
                                 <Button
-                                    className='bg-primary-admin hover:bg-primary-admin rounded-full'
+                                    className='rounded-full'
                                     variant={page === currentPage ? 'default' : 'outline'}
                                     onClick={() => onPageChange(page as number)}
                                 >

@@ -19,4 +19,15 @@ export const accountApi = {
             throw error;
         }
     },
-}
+    async updateAccountStatus(accountIds: number[], isActive: boolean) {
+        try {
+            const response = await axiosInstance.post(`${prefix}/status`, {
+                account_ids: accountIds,
+                is_active: isActive,
+            });
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    }
+};

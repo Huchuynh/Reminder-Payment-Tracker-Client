@@ -1,9 +1,9 @@
 import { statisticApi } from "@/api/statistic";
-import { RenewCancelStatisticRequest } from "@/models/statistic";
+import { RenewCancelStatisticRequest, RevenueStatisticRequest } from "@/models/statistic";
 import toast from "react-hot-toast";
 import useSWR from "swr";
 
-export function useGetRenewCancelStatistic(params: RenewCancelStatisticRequest) {
+export function useGetRenewCancelStatistic(params: RevenueStatisticRequest) {
     try {
         const response = useSWR(
             ['GET_RENEW_CANCEL_STATISTIC', params],
