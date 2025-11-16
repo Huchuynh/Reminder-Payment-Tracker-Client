@@ -1,3 +1,4 @@
+import { Account } from "./account";
 import { Service } from "./service";
 
 export enum SubscriptionStatus {
@@ -14,7 +15,6 @@ export enum ReminderChannel {
 }
 
 export interface SubscriptionBase {
-    account_id: number;
     start_date: string;
     end_date: string;
     plan: string;
@@ -27,6 +27,7 @@ export interface SubscriptionBase {
 }
 export interface Subscription extends SubscriptionBase {
     id: number;
+    account: Account;
     service: Service;
     created_at: string;
     updated_at: string;
@@ -34,5 +35,6 @@ export interface Subscription extends SubscriptionBase {
 }
 
 export interface SubscriptionRequest extends SubscriptionBase {
+    account_id: number;
     service_id: number;
 }

@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { avatarPlaceholderUrl } from '@/constants';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useState } from 'react';
-import LinkedServiceModal from '@/components/admin/LinkedService/LinkedServiceModal';
+import LinkedServiceModal from '@/components/admin/AccountSubscriptionTable/AccountSubscriptionTable';
 import FormattedDateTime from '@/components/user/FormattedDateTime';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
@@ -73,8 +73,7 @@ export const getAccountColumns = (
         },
         {
             accessorKey: "id",
-            header: "#",
-            cell: ({ row }: { row: any }) => <div>{row.index + 1} </div>,
+            header: "ID",
         },
         {
             accessorKey: "full_name",

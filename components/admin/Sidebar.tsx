@@ -104,7 +104,7 @@ const Sidebar = ({ full_name, email, avatar }: Props) => {
               </p>
             </div>
 
-            {/* <SendNotificationDialog setIsModalOpen={setIsModalOpen} /> */}
+            <SendNotificationDialog setIsModalOpen={setIsModalOpen} />
           </Dialog>
 
         </div>

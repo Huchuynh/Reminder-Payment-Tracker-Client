@@ -3,10 +3,10 @@ import { RenewCancelStatisticRequest, RevenueStatisticRequest } from "@/models/s
 import toast from "react-hot-toast";
 import useSWR from "swr";
 
-export function useGetRenewCancelStatistic(params: RevenueStatisticRequest) {
+export function useGetRenewCancelStatistic(params: RevenueStatisticRequest, enable: boolean = true) {
     try {
         const response = useSWR(
-            ['GET_RENEW_CANCEL_STATISTIC', params],
+            enable ? ['GET_RENEW_CANCEL_STATISTIC', params] : null,
             async () => await statisticApi.getRenewCancelStatistic(params),
             { revalidateOnFocus: false }
         );

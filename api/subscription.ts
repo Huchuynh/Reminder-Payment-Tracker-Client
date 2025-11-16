@@ -67,6 +67,15 @@ export const subscriptionApi = {
         }
     },
 
+    async getSubscriptionsByService(serviceId: number, queryParams?: string) {
+        try {
+            const response = await axiosInstance.get(`admin/services/${serviceId}${prefix}?${queryParams}`);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
     async getSubscriptionHistoryById(id: number) {
         try {
             const response = await axiosInstance.get(`${prefix}/${id}/history`);

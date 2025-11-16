@@ -14,6 +14,8 @@ import {
 import {
     ChartConfig,
     ChartContainer,
+    ChartLegend,
+    ChartLegendContent,
     ChartTooltip,
     ChartTooltipContent,
 } from "@/components/ui/chart"
@@ -22,23 +24,22 @@ import { RevenueStatisticRequest } from "@/models/statistic"
 import { Skeleton } from "../ui/skeleton"
 import { formatCurrency } from "@/lib/utils"
 
-export const description = "A line chart with a label"
-
-const chartConfig = {
-    revenue: {
-        label: "Revenue",
-        color: "var(--chart-1)",
-    },
-} satisfies ChartConfig
+const colors = ["#2CC171", "#25388C", "#EA6365"];
 
 export function RevenueChart({ params }: { params: RevenueStatisticRequest }) {
 
     const { data: statisticData, isLoading } = useGetRevenueStatistic(
         params,
-        !!params.service_id
+        params.service_ids.length > 0
     );
 
-    if (isLoading) return <Skeleton className="w-full h-80 rounded-lg" />;
+    if (isLoading) return <Skeleton className="w-full h-96 rounded-lg" />;
+
+    const servicesKeys = Object.keys(statisticData?.data[0] || {}).filter(k => k !== "period");
+    const chartConfig = servicesKeys.reduce((acc, key, index) => {
+        acc[key] = { label: key.charAt(0).toUpperCase() + key.slice(1), color: colors[index % colors.length] };
+        return acc;
+    }, {} as Record<string, { label: string; color: string }>);
 
     return (
         <Card className="w-full">
@@ -67,19 +68,28 @@ export function RevenueChart({ params }: { params: RevenueStatisticRequest }) {
                             cursor={false}
                             content={<ChartTooltipContent indicator="line" />}
                         />
-                        <Bar
-                            dataKey="total"
-                            fill="#25388C"
-                            radius={8}
-                        >
-                            <LabelList
-                                position="top"
-                                offset={40}
-                                className="fill-foreground"
-                                fontSize={12}
-                                formatter={(value: number) => formatCurrency(value)}
-                            />
-                        </Bar>
+                        <ChartLegend layout="horizontal"
+                            verticalAlign="top"
+                            align="right"
+                            wrapperStyle={{ top: 0 }}
+                            content={<ChartLegendContent />}
+                        />
+                        {servicesKeys.map(key => (
+                            <Bar
+                                key={key}
+                                dataKey={key}
+                                fill={chartConfig[key].color}
+                                radius={8}
+                            >
+                                {/* <LabelList
+                                    position="top"
+                                    offset={100}
+                                    className="fill-foreground"
+                                    fontSize={12}
+                                    formatter={(value: number) => formatCurrency(value)}
+                                /> */}
+                            </Bar>
+                        ))}
                     </BarChart>
                 </ChartContainer>
             </CardContent>
