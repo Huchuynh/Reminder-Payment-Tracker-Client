@@ -23,11 +23,10 @@ export const notificationApi = {
         }
     },
 
-    async sendReminder(subscription: Subscription) {
+    async sendReminder(subscriptionIds: number[]) {
         try {
             const response = await axiosInstance.post(`${prefix}/admin/send-reminder`, {
-                subscription_id: subscription.id,
-                status: subscription.status
+                subscription_ids: subscriptionIds,
             });
             return response.data;
         } catch (error) {

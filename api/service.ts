@@ -51,9 +51,13 @@ export const serviceApi = {
         }
     },
 
-    async deleteService(id: number) {
+    async deleteService(serviceIds: number[]) {
         try {
-            const response = await axiosInstance.delete(`${prefix}/${id}`);
+            const response = await axiosInstance.delete(`${prefix}`, {
+                data: {
+                    service_ids: serviceIds
+                }
+            });
             return response.data;
         } catch (error) {
             throw error;

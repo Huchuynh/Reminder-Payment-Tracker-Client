@@ -13,7 +13,7 @@ import { Badge } from "../ui/badge";
 import { SubscriptionStatus } from "@/models/subscription";
 import { getSubscriptionStatusColor } from "@/lib/utils";
 
-const SelectStatusComponent = () => {
+const SelectStatusComponent = ({ isAdminPage }: { isAdminPage?: boolean }) => {
     const path = usePathname();
     const searchParams = useSearchParams();
     const { replace } = useRouter();
@@ -25,13 +25,17 @@ const SelectStatusComponent = () => {
         replace(`${path}?${params.toString()}`);
     };
 
+    const statusList = isAdminPage
+        ? serviceStatus.filter(status => status.value !== SubscriptionStatus.PAID)
+        : serviceStatus;
+
     return (
-        <Select onValueChange={handleSelect} defaultValue={searchParams.get('status')?.toString() ?? serviceStatus[0].value}>
+        <Select onValueChange={handleSelect} defaultValue={searchParams.get('status')?.toString() ?? statusList[0].value}>
             <SelectTrigger className="sort-select">
-                <SelectValue placeholder={serviceStatus[0].value} />
+                <SelectValue placeholder={statusList[0].value} />
             </SelectTrigger>
             <SelectContent className="sort-select-content">
-                {serviceStatus.map((status) => (
+                {statusList.map((status) => (
                     <SelectItem
                         key={status.value}
                         className="shad-select-item"

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { CalendarIcon } from "@radix-ui/react-icons"
-import { addDays, format } from "date-fns"
+import { addDays, addMonths, differenceInCalendarDays, format, subMonths } from "date-fns"
 import { DateRange } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
@@ -13,6 +13,7 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover"
+import toast from "react-hot-toast"
 
 interface DatePickerWithRangeProps {
     date?: DateRange
@@ -60,12 +61,19 @@ export function DatePickerWithRange({
                         mode="range"
                         defaultMonth={date?.from}
                         selected={date}
-                        onSelect={setDate}
+                        onSelect={(selected) => {
+                            if (selected?.from && selected.to && filterByType === "day") {
+                                const diff = differenceInCalendarDays(selected.to, selected.from)
+                                if (diff > 30) {
+                                    toast.error("You can only select a range of maximum 1 month")
+                                    return
+                                }
+                            }
+                            setDate?.(selected)
+                        }}
                         numberOfMonths={2}
-                        disabled={(date) => {
-                            const isFuture = date > addDays(new Date(), 0)
-                            const isInAMonthAgo = date < addDays(new Date(), -30)
-                            if (filterByType === "day") return isFuture || isInAMonthAgo
+                        disabled={(day) => {
+                            const isFuture = day > addDays(new Date(), 0)
                             return isFuture
                         }}
                     />
