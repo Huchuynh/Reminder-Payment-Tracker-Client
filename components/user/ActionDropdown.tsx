@@ -31,7 +31,7 @@ import { unsubscribe } from "@/hooks/subscription/useUnsubscribe";
 import { formatCurrency, formatDateString } from "@/lib/utils";
 import toast from "react-hot-toast";
 import { markAsPaidSubscription } from "@/hooks/subscription/useMarkAsPaidSubscription";
-import { addDays } from "date-fns";
+import { addDays, addMonths } from "date-fns";
 import SubscriptionHistory from "./SubscriptionHistory";
 import { momoApi } from "@/api/momo";
 import FormattedDateTime from "./FormattedDateTime";
@@ -64,13 +64,9 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
   const [action, setAction] = useState<ActionType | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const now = new Date();
-  const endDate = new Date(subscription.end_date);
-
-  const defaultDate = useMemo(() => {
-    return endDate > now ? addDays(endDate, 1) : addDays(now, 1);
-  }, [endDate]);
-  const [renewalDate, setRenewalDate] = useState<Date>(defaultDate);
+  const renewalDate = new Date(subscription.end_date) > new Date()
+    ? addMonths(new Date(subscription.end_date), 1)
+    : addMonths(new Date(), 1);
 
   const closeAllModels = () => {
     setIsModalOpen(false);
@@ -132,7 +128,7 @@ const ActionDropdown = ({ subscription }: { subscription: Subscription }) => {
           {value === DropdownAction.RENEW && (
             <div className="flex flex-col gap-4">
               <Label>Renewal Date</Label>
-              <DateTimePicker date={renewalDate} onPickerChange={setRenewalDate} minDate={defaultDate} />
+              <FormattedDateTime date={formatDateString(renewalDate)} />
               <Label>Price</Label>
               <p className="body-1 text-dark-200">{formatCurrency(subscription.price)} VND</p>
             </div>

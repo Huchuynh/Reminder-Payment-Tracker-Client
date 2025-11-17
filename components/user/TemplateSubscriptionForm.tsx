@@ -40,9 +40,9 @@ interface TemplateSubscriptionFormProps {
 const templateSubscriptionFormSchema = () => {
     return z.object({
         notes: z.string().optional(),
-        alert_thresholds: z.number().min(1).max(30).nullable(),
-        reminder_frequency: z.number().min(1).max(168).nullable(),
-        reminder_channels: z.array(z.nativeEnum(ReminderChannel)).optional().nullable(),
+        reminder_frequency: z.coerce.number().min(1).max(168).nullable().optional(),
+        alert_thresholds: z.coerce.number().min(1).max(30).nullable().optional(),
+        reminder_channels: z.array(z.nativeEnum(ReminderChannel)).nullable().optional(),
     })
 };
 
@@ -63,9 +63,9 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
         resolver: zodResolver(formSchema),
         defaultValues: {
             notes: initialData?.notes ?? "",
-            reminder_frequency: initialData?.reminder_frequency ?? 24,
-            alert_thresholds: initialData?.alert_thresholds ?? 7,
-            reminder_channels: initialData?.reminder_channels ?? null,
+            reminder_frequency: initialData?.reminder_frequency ?? null,
+            alert_thresholds: initialData?.alert_thresholds ?? null,
+            reminder_channels: initialData?.reminder_channels ?? [],
         },
     });
 
@@ -87,16 +87,21 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
                 plan: thirdPartySubscription.plan ?? "",
                 price: thirdPartySubscription.price ?? 0,
                 notes: values.notes ?? "",
-                reminder_frequency: values.reminder_frequency,
-                alert_thresholds: values.alert_thresholds,
+                reminder_frequency: values.reminder_frequency!,
+                alert_thresholds: values.alert_thresholds!,
                 reminder_channels: values.reminder_channels ?? [],
             })
             toast.success("Service created successfully!");
             router.refresh();
             router.push("/my-services");
         } catch (error: any) {
-            toast.error(error?.message || "Failed to create service. Please try again.");
             console.log("Failed to create service:", error);
+            console.log(error?.status);
+
+            if (error?.status === 422)
+                toast.error("A subscription for this service already exists.");
+            else
+                toast.error(error?.message || "Failed to create service. Please try again.");
         } finally {
             setCreateLoading(false);
         }
@@ -175,7 +180,10 @@ const TemplateSubscriptionForm = ({ initialData, currentUser }: TemplateSubscrip
                     </div>
 
                     <div className="flex flex-col gap-8">
-                        <ReminderSettingsForm control={form.control} />
+                        <ReminderSettingsForm
+                            control={form.control}
+                            setValue={form.setValue}
+                        />
 
                         <FormField
                             control={form.control}

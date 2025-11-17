@@ -38,29 +38,31 @@ import FormattedDateTime from "./FormattedDateTime";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Label } from "../ui/label";
 import { formatInTimeZone } from "date-fns-tz";
+import { swrInfinite } from "@/stores/infiniteStore";
 
 interface SubscriptionFormProps {
     initialData?: Subscription;
     currentUser: Account;
+    mutate?: () => void;
 }
 
 const subscriptionFormSchema = () => {
     return z.object({
-        name: z.string().min(2).max(255),
-        provider: z.string().min(2).max(255),
+        name: z.string().min(1, "Name is required").max(255),
+        provider: z.string().min(1, "Provider is required").max(255),
         icon: z.string().optional(),
         start_date: z.string(),
         end_date: z.string(),
-        plan: z.string().min(2).max(255),
+        plan: z.string().min(1, "Plan is required").max(255),
         price: z.string().regex(/^\d+$/, "Price must be a numeric string"),
         notes: z.string().optional(),
-        reminder_frequency: z.number().min(1).max(168).nullable().optional(),
-        alert_thresholds: z.number().min(1).max(30).nullable(),
-        reminder_channels: z.array(z.nativeEnum(ReminderChannel)).nullable(),
+        reminder_frequency: z.coerce.number().min(1).max(168).nullable().optional(),
+        alert_thresholds: z.coerce.number().min(1).max(30).nullable().optional(),
+        reminder_channels: z.array(z.nativeEnum(ReminderChannel)).nullable().optional(),
     })
 };
 
-const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormProps) => {
+const CustomSubscriptionForm = ({ initialData, currentUser, mutate }: SubscriptionFormProps) => {
     const router = useRouter();
 
     const [range, setRange] = useState<DateTimeRange>({
@@ -81,30 +83,29 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
             plan: initialData?.plan ?? "",
             price: initialData ? Number(initialData?.price).toString() ?? "" : "",
             notes: initialData?.notes ?? "",
-            reminder_frequency: initialData?.reminder_frequency ?? 24,
-            alert_thresholds: initialData?.alert_thresholds ?? 7,
-            reminder_channels: initialData?.reminder_channels,
+            reminder_frequency: initialData?.reminder_frequency ?? null,
+            alert_thresholds: initialData?.alert_thresholds ?? null,
+            reminder_channels: initialData?.reminder_channels ?? [],
         },
     });
 
-    const onSubmit = async (values: z.infer<typeof formSchema>) => {
-        // if (!form.formState.isValid || !range.from || !range.to) {
-        //     console.log(form.formState.isValid, range.from, range.to);
-
-        //     toast.error("Please fill all required fields.");
-        //     return;
-        // }
+    const onSubmit = async (values: z.infer<typeof formSchema>, errors: any) => {
+        if (!range.from || !range.to) {
+            toast.error("Please select a valid date range.");
+            return;
+        }
         setIsLoading(true);
 
         try {
+
             const serviceResponse: ApiResponse<Subscription> = initialData
-                ? await updateService(initialData.service.id, {
+                ? !initialData.service.is_base ? await updateService(initialData.service.id, {
                     name: values.name,
                     account_id: currentUser.id,
                     provider: values.provider,
                     icon: values.icon ?? servicePlaceholderUrl,
                     is_base: false,
-                })
+                }) : null
                 : await createService({
                     name: values.name,
                     account_id: currentUser.id,
@@ -113,7 +114,8 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                     is_base: false,
                 });
 
-            const serviceId = serviceResponse.data?.id;
+            const serviceId = serviceResponse ? serviceResponse.data?.id : initialData?.service.id;
+
             if (!serviceId) {
                 throw new Error("Failed to obtain service id from service response.");
             }
@@ -146,11 +148,14 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                         alert_thresholds: values.alert_thresholds!,
                         reminder_channels: values.reminder_channels ?? [],
                     });
+
+                mutate?.();
+                swrInfinite.mutate("subscriptions");
                 toast.success(`Service ${initialData ? "updated" : "created"} successfully.`);
                 router.refresh();
                 router.push("/my-services");
             } catch (subError: any) {
-                await deleteService(serviceId);
+                await deleteService([serviceId]);
                 throw subError;
             }
         } catch (error: any) {
@@ -283,7 +288,10 @@ const CustomSubscriptionForm = ({ initialData, currentUser }: SubscriptionFormPr
                         )}
                     />
 
-                    <ReminderSettingsForm control={form.control} />
+                    <ReminderSettingsForm
+                        control={form.control}
+                        setValue={form.setValue}
+                    />
 
                     <FormField
                         control={form.control}

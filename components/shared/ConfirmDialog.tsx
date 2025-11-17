@@ -10,6 +10,7 @@ import {
     DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import Image from 'next/image';
 
 interface ConfirmDialogProps {
     open: boolean;
@@ -56,6 +57,15 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                         {cancelText}
                     </Button>
                     <Button variant="destructive" className='bg-primary-admin hover:bg-primary-admin-dark' onClick={handleConfirm} disabled={loading}>
+                        {loading && (
+                            <Image
+                                src="/assets/icons/loader.svg"
+                                alt="loader"
+                                width={24}
+                                height={24}
+                                className="ml-2 animate-spin"
+                            />
+                        )}
                         {confirmText}
                     </Button>
                 </DialogFooter>

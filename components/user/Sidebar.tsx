@@ -86,7 +86,7 @@ const Sidebar = ({ full_name, email, avatar }: Partial<Account>) => {
                   />
                   <p className="hidden lg:block">{name}</p>
                   {newCount > 0 && url === "/notifications" && (
-                    <Badge className="bg-white text-brand hover:bg-white rounded-full">
+                    <Badge className="bg-white text-brand hover:bg-white rounded-full sm:[ml-2 absolute top-0 right-0 transform translate-x-1/2 -translate-y-1/2 px-2 py-1 text-xs font-semibold]">
                       {newCount}
                     </Badge>
                   )}
