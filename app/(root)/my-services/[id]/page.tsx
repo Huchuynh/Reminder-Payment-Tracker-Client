@@ -9,7 +9,7 @@ import React from 'react'
 
 const UpdateMyService = () => {
     const { id } = useParams();
-    const { data: serviceData, isLoading: isServiceDataLoading } = getSubscription(Number(id));
+    const { data: serviceData, isLoading: isServiceDataLoading, mutate } = getSubscription(Number(id));
     const { currentUser, isLoading: isAuthLoading } = getCurrentUser();
 
     if (isAuthLoading || isServiceDataLoading) return <Loading message="Loading..." size="lg" />
@@ -18,7 +18,7 @@ const UpdateMyService = () => {
         <h1 className="form-title mb-5">
             Update Service
         </h1>
-        <CustomSubscriptionForm initialData={serviceData.data} currentUser={currentUser} />
+        <CustomSubscriptionForm initialData={serviceData.data} currentUser={currentUser} mutate={mutate} />
     </div>
 }
 

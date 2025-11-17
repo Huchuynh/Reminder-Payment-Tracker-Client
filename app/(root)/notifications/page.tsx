@@ -11,6 +11,7 @@ import Image from 'next/image';
 import { onMessageListener } from '@/lib/actions/firebase';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
+import { swrInfinite } from '@/stores/infiniteStore';
 
 const queryParams: ApiPagination = {
     page: 1,
@@ -22,8 +23,14 @@ const NotificationPage = () => {
         data: notificationsData,
         isLoading,
         isValidating,
-        setSize
+        setSize,
+        mutate,
     } = useGetNotificationList(queryParams);
+
+    useEffect(() => {
+        swrInfinite.set("notifications", mutate, notificationsData);
+    }, [mutate, notificationsData]);
+
     const { ref } = useInView({
         onChange(inView) {
             if (inView) setSize((x) => x + 1);

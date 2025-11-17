@@ -66,7 +66,7 @@ const SendNotificationDialog = ({ setIsModalOpen }: SendNotificationDialogProps)
             setListAccounts(response.data);
         };
         fetchAccounts();
-    }, []);
+    }, [setIsModalOpen]);
 
     return (
         <Form {...form}>

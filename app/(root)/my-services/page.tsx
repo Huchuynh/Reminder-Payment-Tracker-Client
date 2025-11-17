@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 import { SubscriptionsApiPagination } from '@/models/api'
@@ -17,6 +17,7 @@ import { useGetSubscriptionList } from '@/hooks/subscription/useGetSubscriptionL
 import { dateRangesMode, serviceStatus } from '@/constants'
 import { useSearchParams } from 'next/navigation'
 import ServiceSkelonton from '@/components/user/ServiceSkelonton'
+import { swrInfinite } from '@/stores/infiniteStore'
 
 const perPage = 9;
 
@@ -51,6 +52,8 @@ const MyServices = () => {
         setSize,
         mutate
     } = useGetSubscriptionList(query);
+
+    swrInfinite.set('subscriptions', mutate, subscriptionsData);
 
     const handleSearch = () => {
         setQuery(buildQueryObject());

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '../ui/form'
 import { Input } from '../ui/input'
 import { Control, useWatch } from 'react-hook-form';
@@ -10,15 +10,32 @@ import { AlertThresholdField } from './AlertThresholdField';
 
 interface ServiceReminderSettingsFormProps {
     control: Control<any>;
+    setValue: any;
 }
 
-const ReminderSettingsForm = ({ control }: ServiceReminderSettingsFormProps) => {
+const ReminderSettingsForm = ({ control, setValue }: ServiceReminderSettingsFormProps) => {
     const reminderChannels = useWatch({
         control,
         name: "reminder_channels",
     });
 
     const isAnyChecked = Array.isArray(reminderChannels) && reminderChannels.length > 0;
+
+    useEffect(() => {
+        if (reminderChannels && reminderChannels.length > 0) {
+            setValue("alert_thresholds", (current: any) => {
+                const val = current == null || current === "" ? 7 : Number(current);
+                return isNaN(val) ? 7 : val;
+            });
+            setValue("reminder_frequency", (current: any) => {
+                const val = current == null || current === "" ? 24 : Number(current);
+                return isNaN(val) ? 24 : val;
+            });
+        } else {
+            setValue("alert_thresholds", null);
+            setValue("reminder_frequency", null);
+        }
+    }, [reminderChannels, setValue]);
 
     return (
         <div className="flex flex-col gap-8">
@@ -74,6 +91,7 @@ const ReminderSettingsForm = ({ control }: ServiceReminderSettingsFormProps) => 
                                         placeholder="Enter alert thresholds"
                                         className="shad-input"
                                         {...field}
+                                        value={Number(field.value) ?? 7}
                                     />
                                 </div>
                                 <FormMessage className="shad-form-message" />
@@ -95,6 +113,7 @@ const ReminderSettingsForm = ({ control }: ServiceReminderSettingsFormProps) => 
                                             placeholder="Enter reminder frequency"
                                             className="shad-input"
                                             {...field}
+                                            value={Number(field.value) ?? 24}
                                         />
                                     </FormControl>
                                 </div>
